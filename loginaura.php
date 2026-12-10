@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // ─────────────────────────────────────────
 // Constants
 // ─────────────────────────────────────────
-define( 'LOGINAURA_VERSION',   '1.1.0' );
+define( 'LOGINAURA_VERSION',   '1.1.1' );
 define( 'LOGINAURA_FILE',      __FILE__ );
 define( 'LOGINAURA_DIR',       plugin_dir_path( __FILE__ ) );
 define( 'LOGINAURA_URL',       plugin_dir_url( __FILE__ ) );
