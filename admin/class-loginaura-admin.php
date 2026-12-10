@@ -85,9 +85,17 @@ class LoginAura_Admin {
         check_ajax_referer( 'loginaura_nonce', 'nonce' );
         if ( ! current_user_can( 'manage_options' ) ) wp_die( 'Unauthorized', 403 );
 
-        $raw  = isset( $_POST['settings'] ) ? map_deep( wp_unslash( (array) $_POST['settings'] ), 'sanitize_text_field' ) : [];
-        $data = is_array( $raw ) ? $raw : [];
+        $raw = isset( $_POST['settings'] ) && is_array( $_POST['settings'] )
+    ? wp_unslash( $_POST['settings'] )
+    : [];
 
+$data = [];
+
+foreach ( $raw as $key => $value ) {
+    if ( is_string( $value ) || is_numeric( $value ) || is_bool( $value ) ) {
+        $data[ sanitize_key( $key ) ] = $value;
+    }
+}
         // Sanitize
         $clean = $this->sanitize( $data );
 
