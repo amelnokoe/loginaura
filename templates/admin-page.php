@@ -1,467 +1,416 @@
-<?php defined( 'ABSPATH' ) || exit; $s = loginaura()->all(); ?>
+<?php
+/**
+ * Login Aura settings screen. Included from LoginAura_Admin::page(), so $this is the admin object.
+ *
+ * @package LoginAura
+ */
+defined( 'ABSPATH' ) || exit;
+
+$s     = loginaura()->all();
+$icon  = [ 'LoginAura_Icons', 'render' ];
+$tabs  = [
+    'theme'     => [ __( 'Theme', 'loginaura' ),       'palette' ],
+    'logo'      => [ __( 'Logo and text', 'loginaura' ), 'image' ],
+    'colors'    => [ __( 'Colours', 'loginaura' ),     'sliders' ],
+    'form'      => [ __( 'Form', 'loginaura' ),        'layout' ],
+    'redirects' => [ __( 'Redirects', 'loginaura' ),   'corner-up-right' ],
+    'magic'     => [ __( 'Email link', 'loginaura' ),  'mail' ],
+    'security'  => [ __( 'Security', 'loginaura' ),    'shield-check' ],
+    'css'       => [ __( 'Custom CSS', 'loginaura' ),  'code' ],
+    'addons'    => [ __( 'Add-ons', 'loginaura' ),     'puzzle' ],
+    'advanced'  => [ __( 'Advanced', 'loginaura' ),    'wrench' ],
+];
+?>
 <div class="lc-wrap">
 
-    <!-- Header -->
-    <div class="lc-header">
+    <header class="lc-header">
         <div class="lc-header-left">
-            <div class="lc-logo-mark">🔐</div>
+            <span class="lc-logo-mark"><?php $icon( 'lock', 22 ); ?></span>
             <div>
-                <h1 class="lc-title">LoginAura <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span></h1>
-                <p class="lc-sub">Transform your WordPress login page</p>
+                <h1 class="lc-title">
+                    <?php esc_html_e( 'Login Aura', 'loginaura' ); ?>
+                    <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span>
+                </h1>
+                <p class="lc-sub"><?php esc_html_e( 'Make your login page look like your site.', 'loginaura' ); ?></p>
             </div>
         </div>
         <div class="lc-header-right">
-            <a href="<?php echo esc_url( wp_login_url() ); ?>" target="_blank" class="lc-btn lc-btn-ghost">
-                👁 Preview Login Page
+            <a href="<?php echo esc_url( wp_login_url() ); ?>" target="_blank" rel="noopener" class="lc-btn lc-btn-neutral">
+                <?php $icon( 'eye', 16 ); ?><span><?php esc_html_e( 'View login page', 'loginaura' ); ?></span>
             </a>
-            <a href="<?php echo esc_url( add_query_arg( array( 'autofocus[panel]' => 'loginaura_panel', 'url' => rawurlencode( wp_login_url() ) ), admin_url( 'customize.php' ) ) ); ?>" class="lc-btn lc-btn-ghost">
-                🎨 Live Customizer
+            <a href="<?php echo esc_url( LoginAura_Admin::customizer_url() ); ?>" class="lc-btn lc-btn-neutral">
+                <?php $icon( 'palette', 16 ); ?><span><?php esc_html_e( 'Live preview', 'loginaura' ); ?></span>
             </a>
-            <button id="lc-save" class="lc-btn lc-btn-primary">
-                <span class="lc-btn-text">Save Settings</span>
-                <span class="lc-btn-loading" style="display:none">Saving…</span>
+            <button type="button" id="lc-save" class="lc-btn lc-btn-primary">
+                <span class="lc-btn-text"><?php esc_html_e( 'Save changes', 'loginaura' ); ?></span>
+                <span class="lc-btn-loading" hidden><?php esc_html_e( 'Saving…', 'loginaura' ); ?></span>
             </button>
         </div>
+    </header>
+
+    <div id="lc-saved-notice" class="lc-notice lc-notice-success" role="status" hidden>
+        <?php $icon( 'check-circle', 18 ); ?><span><?php esc_html_e( 'Settings saved.', 'loginaura' ); ?></span>
+    </div>
+    <div id="lc-error-notice" class="lc-notice lc-notice-error" role="alert" hidden>
+        <?php $icon( 'alert-triangle', 18 ); ?><span></span>
     </div>
 
-    <div id="lc-saved-notice" class="lc-notice lc-notice-success" style="background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.2);color:#22C55E;" style="display:none">
-        ✅ Settings saved successfully!
-    </div>
-
-    <!-- Tabs -->
-    <div class="lc-tabs">
-        <button class="lc-tab active" data-tab="theme">🎨 Theme</button>
-        <button class="lc-tab" data-tab="logo">🖼 Logo</button>
-        <button class="lc-tab" data-tab="colors">🎨 Colors</button>
-        <button class="lc-tab" data-tab="form">⚙️ Form</button>
-        <button class="lc-tab" data-tab="redirects">↪️ Redirects</button>
-        <button class="lc-tab" data-tab="css">💻 Custom CSS</button>
-        <button class="lc-tab" data-tab="advanced">🔧 Advanced</button>
-        <button class="lc-tab" data-tab="magic-link">✉️ Magic Link</button>
-        <button class="lc-tab" data-tab="security">🛡️ Security</button>
-    </div>
+    <nav class="lc-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Settings sections', 'loginaura' ); ?>">
+        <?php foreach ( $tabs as $tab_key => $tab ) : ?>
+            <button type="button" role="tab" class="lc-tab<?php echo 'theme' === $tab_key ? ' active' : ''; ?>"
+                id="lc-tabbtn-<?php echo esc_attr( $tab_key ); ?>" data-tab="<?php echo esc_attr( $tab_key ); ?>"
+                aria-selected="<?php echo 'theme' === $tab_key ? 'true' : 'false'; ?>" aria-controls="lc-tab-<?php echo esc_attr( $tab_key ); ?>">
+                <?php $icon( $tab[1], 16 ); ?><span><?php echo esc_html( $tab[0] ); ?></span>
+            </button>
+        <?php endforeach; ?>
+    </nav>
 
     <form id="lc-form">
 
-    <!-- ── TAB: Theme ── -->
-    <div class="lc-panel active" id="lc-tab-theme">
+    <!-- Theme -->
+    <section class="lc-panel active" id="lc-tab-theme" role="tabpanel" aria-labelledby="lc-tabbtn-theme">
         <div class="lc-section">
-            <h2 class="lc-section-title">Choose Your Theme Preset</h2>
-            <p class="lc-section-desc">Pick a starting point. You can fine-tune every detail in the other tabs.</p>
-            <div class="lc-theme-grid">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Choose a theme', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'A theme fills in the colours for you. Change anything afterwards in the other tabs.', 'loginaura' ); ?></p>
+            <div class="lc-theme-grid" role="radiogroup">
                 <?php
-                $loginaura_themes = [
-                    'dark'    => [ 'icon' => '🌑', 'name' => 'Dark',    'desc' => 'Dark background, green accent. Perfect for SaaS and dev tools.' ],
-                    'light'   => [ 'icon' => '☀️', 'name' => 'Light',   'desc' => 'Clean white card on light grey. Classic and professional.' ],
-                    'minimal' => [ 'icon' => '⬜', 'name' => 'Minimal', 'desc' => 'Pure white, no effects. Ultra clean for magazines and blogs.' ],
-                    'custom'  => [ 'icon' => '🎨', 'name' => 'Custom',  'desc' => 'Use your own colors from the Colors tab.' ],
+                $themes = [
+                    'aura'    => [ __( 'Aura', 'loginaura' ),    __( 'A white card on a soft grey page with an indigo button. Calm and clear.', 'loginaura' ) ],
+                    'dark'    => [ __( 'Dark', 'loginaura' ),    __( 'A dark slate page and card with a light indigo accent.', 'loginaura' ) ],
+                    'minimal' => [ __( 'Minimal', 'loginaura' ), __( 'White, with no border or shadow. Only the form.', 'loginaura' ) ],
+                    'custom'  => [ __( 'Custom', 'loginaura' ),  __( 'Keep the colours you set yourself.', 'loginaura' ) ],
                 ];
-                foreach ( $loginaura_themes as $loginaura_theme_key => $loginaura_t ) : ?>
-                <label class="lc-theme-card <?php echo $s['theme'] === $loginaura_theme_key ? 'selected' : ''; ?>">
-                    <input type="radio" name="theme" value="<?php echo esc_attr( $loginaura_theme_key ); ?>"
-                        <?php checked( $s['theme'], $loginaura_theme_key ); ?> style="display:none">
-                    <div class="lc-theme-preview lc-preview-<?php echo esc_attr( $loginaura_theme_key ); ?>">
-                        <div class="lc-preview-card">
-                            <div class="lc-preview-logo"></div>
-                            <div class="lc-preview-field"></div>
-                            <div class="lc-preview-field"></div>
-                            <div class="lc-preview-btn"></div>
-                        </div>
-                    </div>
-                    <div class="lc-theme-info">
-                        <strong><?php echo esc_html( $loginaura_t['icon'] ) . ' ' . esc_html( $loginaura_t['name'] ); ?></strong>
-                        <span><?php echo esc_html( $loginaura_t['desc'] ); ?></span>
-                    </div>
+                foreach ( $themes as $theme_key => $theme ) :
+                    ?>
+                <label class="lc-theme-card<?php echo $s['theme'] === $theme_key ? ' selected' : ''; ?>">
+                    <input type="radio" name="theme" value="<?php echo esc_attr( $theme_key ); ?>" <?php checked( $s['theme'], $theme_key ); ?>>
+                    <span class="lc-theme-preview lc-preview-<?php echo esc_attr( $theme_key ); ?>" aria-hidden="true">
+                        <span class="lc-preview-card"><i class="lc-preview-logo"></i><i class="lc-preview-field"></i><i class="lc-preview-field"></i><i class="lc-preview-btn"></i></span>
+                    </span>
+                    <span class="lc-theme-info"><strong><?php echo esc_html( $theme[0] ); ?></strong><span><?php echo esc_html( $theme[1] ); ?></span></span>
                 </label>
                 <?php endforeach; ?>
             </div>
         </div>
 
         <div class="lc-section">
-            <h2 class="lc-section-title">Effects</h2>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Extras', 'loginaura' ); ?></h2>
             <div class="lc-toggles">
-                <?php $this->toggle( 'show_grid',        'Grid Background',      'Subtle dot/line grid behind the login page', $s ); ?>
-                <?php $this->toggle( 'show_glow',        'Glow Effect',          'Radial color glow behind the login card', $s ); ?>
-                <?php $this->toggle( 'show_shimmer_line','Shimmer Line on Card', 'Glowing line at the top of the form card', $s ); ?>
-                <?php $this->toggle( 'show_badge',       'Show Badge',           'Small label badge above the login form', $s ); ?>
+                <?php $this->toggle( 'show_grid', __( 'Grid behind the page', 'loginaura' ), __( 'A faint grid in the accent colour.', 'loginaura' ), $s ); ?>
+                <?php $this->toggle( 'show_glow', __( 'Glow behind the card', 'loginaura' ), __( 'A soft round glow in the accent colour.', 'loginaura' ), $s ); ?>
+                <?php $this->toggle( 'show_shimmer_line', __( 'Line across the top of the card', 'loginaura' ), __( 'A thin line in the accent colour.', 'loginaura' ), $s ); ?>
+                <?php $this->toggle( 'show_badge', __( 'Label above the form', 'loginaura' ), __( 'A short label, for example “Staff sign-in”.', 'loginaura' ), $s ); ?>
             </div>
-            <div class="lc-field" id="lc-badge-text-wrap" <?php echo empty($s['show_badge']) ? 'style="display:none"' : ''; ?>>
-                <label>Badge Text</label>
-                <input type="text" name="badge_text" value="<?php echo esc_attr( $s['badge_text'] ); ?>" placeholder="⚡ Admin Portal">
+            <div class="lc-field" id="lc-badge-text-wrap"<?php echo empty( $s['show_badge'] ) ? ' hidden' : ''; ?>>
+                <label for="lc-badge-text"><?php esc_html_e( 'Label text', 'loginaura' ); ?></label>
+                <input type="text" id="lc-badge-text" name="badge_text" value="<?php echo esc_attr( $s['badge_text'] ); ?>" placeholder="<?php esc_attr_e( 'Staff sign-in', 'loginaura' ); ?>">
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- ── TAB: Logo ── -->
-    <div class="lc-panel" id="lc-tab-logo">
+    <!-- Logo and text -->
+    <section class="lc-panel" id="lc-tab-logo" role="tabpanel" aria-labelledby="lc-tabbtn-logo" hidden>
         <div class="lc-section">
-            <h2 class="lc-section-title">Logo</h2>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Logo', 'loginaura' ); ?></h2>
             <div class="lc-logo-upload-area">
                 <div class="lc-logo-preview" id="lc-logo-preview">
                     <?php if ( $s['logo_url'] ) : ?>
-                        <img src="<?php echo esc_url( $s['logo_url'] ); ?>" alt="Logo preview">
+                        <img src="<?php echo esc_url( $s['logo_url'] ); ?>" alt="<?php esc_attr_e( 'Your logo', 'loginaura' ); ?>">
                     <?php else : ?>
-                        <span>No logo — click to upload</span>
+                        <span><?php esc_html_e( 'No logo yet', 'loginaura' ); ?></span>
                     <?php endif; ?>
                 </div>
                 <div class="lc-logo-actions">
-                    <button type="button" id="lc-upload-logo" class="lc-btn lc-btn-ghost">📁 Upload Logo</button>
-                    <button type="button" id="lc-remove-logo" class="lc-btn lc-btn-danger" <?php echo empty($s['logo_url']) ? 'style="display:none"' : ''; ?>>✕ Remove</button>
+                    <button type="button" id="lc-upload-logo" class="lc-btn lc-btn-neutral"><?php $icon( 'upload', 16 ); ?><span><?php esc_html_e( 'Choose a logo', 'loginaura' ); ?></span></button>
+                    <button type="button" id="lc-remove-logo" class="lc-btn lc-btn-danger"<?php echo empty( $s['logo_url'] ) ? ' hidden' : ''; ?>><?php $icon( 'x', 16 ); ?><span><?php esc_html_e( 'Remove', 'loginaura' ); ?></span></button>
                 </div>
                 <input type="hidden" name="logo_url" id="lc-logo-url" value="<?php echo esc_url( $s['logo_url'] ); ?>">
             </div>
             <div class="lc-row">
-                <div class="lc-field">
-                    <label>Logo Width (px)</label>
-                    <input type="number" name="logo_width" value="<?php echo absint($s['logo_width']); ?>" min="40" max="400">
-                </div>
-                <div class="lc-field">
-                    <label>Logo Height (px)</label>
-                    <input type="number" name="logo_height" value="<?php echo absint($s['logo_height']); ?>" min="20" max="200">
-                </div>
+                <div class="lc-field"><label for="lc-logo-w"><?php esc_html_e( 'Logo width (px)', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-logo-w" name="logo_width" value="<?php echo absint( $s['logo_width'] ); ?>" min="40" max="400"></div>
+                <div class="lc-field"><label for="lc-logo-h"><?php esc_html_e( 'Logo height (px)', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-logo-h" name="logo_height" value="<?php echo absint( $s['logo_height'] ); ?>" min="20" max="200"></div>
             </div>
         </div>
         <div class="lc-section">
-            <h2 class="lc-section-title">Branding Text</h2>
-            <div class="lc-field">
-                <label>Browser Tab Title</label>
-                <input type="text" name="page_title" value="<?php echo esc_attr($s['page_title']); ?>" placeholder="My Site — Login">
-            </div>
-            <div class="lc-field">
-                <label>Tagline <span class="lc-badge-pro">PRO</span></label>
-                <input type="text" name="tagline" value="" placeholder="Sign in to your account" disabled>
-                <span class="lc-hint">Available in LoginAura Pro</span>
-            </div>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Text', 'loginaura' ); ?></h2>
+            <div class="lc-field"><label for="lc-page-title"><?php esc_html_e( 'Browser tab title', 'loginaura' ); ?></label>
+                <input type="text" id="lc-page-title" name="page_title" value="<?php echo esc_attr( $s['page_title'] ); ?>"></div>
+            <div class="lc-field"><label for="lc-tagline"><?php esc_html_e( 'Line under the logo', 'loginaura' ); ?></label>
+                <input type="text" id="lc-tagline" name="tagline" value="<?php echo esc_attr( $s['tagline'] ); ?>" placeholder="<?php esc_attr_e( 'Sign in to your account', 'loginaura' ); ?>"></div>
             <div class="lc-row">
-                <div class="lc-field">
-                    <label>Logo Link URL</label>
-                    <input type="url" name="logo_link_url" value="<?php echo esc_url($s['logo_link_url']); ?>" placeholder="https://yoursite.com">
-                </div>
-                <div class="lc-field">
-                    <label>Logo Alt Text</label>
-                    <input type="text" name="logo_link_title" value="<?php echo esc_attr($s['logo_link_title']); ?>">
-                </div>
+                <div class="lc-field"><label for="lc-logo-link"><?php esc_html_e( 'Logo links to', 'loginaura' ); ?></label>
+                    <input type="url" id="lc-logo-link" name="logo_link_url" value="<?php echo esc_url( $s['logo_link_url'] ); ?>" placeholder="https://"></div>
+                <div class="lc-field"><label for="lc-logo-alt"><?php esc_html_e( 'Logo text for screen readers', 'loginaura' ); ?></label>
+                    <input type="text" id="lc-logo-alt" name="logo_link_title" value="<?php echo esc_attr( $s['logo_link_title'] ); ?>"></div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- ── TAB: Colors ── -->
-    <div class="lc-panel" id="lc-tab-colors">
+    <!-- Colours -->
+    <section class="lc-panel" id="lc-tab-colors" role="tabpanel" aria-labelledby="lc-tabbtn-colors" hidden>
         <div class="lc-section">
-            <h2 class="lc-section-title">Background</h2>
-            <div class="lc-field">
-                <label>Background Type</label>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Background', 'loginaura' ); ?></h2>
+            <div class="lc-field"><label for="lc-bg-type"><?php esc_html_e( 'Type', 'loginaura' ); ?></label>
                 <select name="bg_type" id="lc-bg-type">
-                    <option value="color"    <?php selected($s['bg_type'],'color'); ?>>Solid Color</option>
-                    <option value="gradient" <?php selected($s['bg_type'],'gradient'); ?>>Gradient</option>
-                    <option value="image"    <?php selected($s['bg_type'],'image'); ?>>Image</option>
-                </select>
+                    <option value="color" <?php selected( $s['bg_type'], 'color' ); ?>><?php esc_html_e( 'Plain colour', 'loginaura' ); ?></option>
+                    <option value="gradient" <?php selected( $s['bg_type'], 'gradient' ); ?>><?php esc_html_e( 'Gradient', 'loginaura' ); ?></option>
+                    <option value="image" <?php selected( $s['bg_type'], 'image' ); ?>><?php esc_html_e( 'Image', 'loginaura' ); ?></option>
+                </select></div>
+            <div id="lc-bg-color-wrap"<?php echo 'color' !== $s['bg_type'] ? ' hidden' : ''; ?>>
+                <div class="lc-field"><label><?php esc_html_e( 'Colour', 'loginaura' ); ?></label>
+                    <input type="text" name="bg_color" value="<?php echo esc_attr( $s['bg_color'] ); ?>" class="lc-color-picker"></div>
             </div>
-            <div id="lc-bg-color-wrap" <?php echo $s['bg_type'] !== 'color' ? 'style="display:none"' : ''; ?>>
-                <div class="lc-field">
-                    <label>Background Color</label>
-                    <input type="text" name="bg_color" value="<?php echo esc_attr($s['bg_color']); ?>" class="lc-color-picker">
-                </div>
-            </div>
-            <div id="lc-bg-gradient-wrap" <?php echo $s['bg_type'] !== 'gradient' ? 'style="display:none"' : ''; ?>>
+            <div id="lc-bg-gradient-wrap"<?php echo 'gradient' !== $s['bg_type'] ? ' hidden' : ''; ?>>
                 <div class="lc-row">
-                    <div class="lc-field">
-                        <label>Gradient From</label>
-                        <input type="text" name="bg_gradient_from" value="<?php echo esc_attr($s['bg_gradient_from']); ?>" class="lc-color-picker">
-                    </div>
-                    <div class="lc-field">
-                        <label>Gradient To</label>
-                        <input type="text" name="bg_gradient_to" value="<?php echo esc_attr($s['bg_gradient_to']); ?>" class="lc-color-picker">
-                    </div>
-                    <div class="lc-field">
-                        <label>Angle (deg)</label>
-                        <input type="number" name="bg_gradient_angle" value="<?php echo absint($s['bg_gradient_angle']); ?>" min="0" max="360">
-                    </div>
+                    <div class="lc-field"><label><?php esc_html_e( 'From', 'loginaura' ); ?></label>
+                        <input type="text" name="bg_gradient_from" value="<?php echo esc_attr( $s['bg_gradient_from'] ); ?>" class="lc-color-picker"></div>
+                    <div class="lc-field"><label><?php esc_html_e( 'To', 'loginaura' ); ?></label>
+                        <input type="text" name="bg_gradient_to" value="<?php echo esc_attr( $s['bg_gradient_to'] ); ?>" class="lc-color-picker"></div>
+                    <div class="lc-field"><label for="lc-angle"><?php esc_html_e( 'Angle (degrees)', 'loginaura' ); ?></label>
+                        <input type="number" id="lc-angle" name="bg_gradient_angle" value="<?php echo absint( $s['bg_gradient_angle'] ); ?>" min="0" max="360"></div>
                 </div>
             </div>
-            <div id="lc-bg-image-wrap" <?php echo $s['bg_type'] !== 'image' ? 'style="display:none"' : ''; ?>>
-                <div class="lc-field">
-                    <label>Background Image</label>
-                    <?php if ( ! empty( $s['bg_image_url'] ) ) : ?>
-                    <div style="margin-bottom:8px;border-radius:8px;overflow:hidden;max-height:80px;">
-                        <img src="<?php echo esc_url( $s['bg_image_url'] ); ?>" style="width:100%;height:80px;object-fit:cover;display:block;">
-                    </div>
-                    <?php endif; ?>
-                    <div style="display:flex;gap:8px;align-items:center;">
-                        <input type="url" name="bg_image_url" id="lc-bg-image-url" value="<?php echo esc_url($s['bg_image_url']); ?>" placeholder="https://..." style="flex:1;">
-                        <button type="button" class="lc-btn lc-btn-ghost lc-media-btn" data-target="bg_image_url">📁 Upload</button>
-                        <?php if ( ! empty( $s['bg_image_url'] ) ) : ?>
-                        <button type="button" class="lc-btn lc-btn-danger" onclick="document.getElementById('lc-bg-image-url').value='';this.closest('.lc-field').querySelector('img') && this.closest('.lc-field').querySelector('.lc-bg-preview') && (this.closest('.lc-field').querySelector('.lc-bg-preview').style.display='none');">✕</button>
-                        <?php endif; ?>
-                    </div>
-                </div>
+            <div id="lc-bg-image-wrap"<?php echo 'image' !== $s['bg_type'] ? ' hidden' : ''; ?>>
+                <div class="lc-field"><label for="lc-bg-image-url"><?php esc_html_e( 'Image', 'loginaura' ); ?></label>
+                    <div class="lc-inline">
+                        <input type="url" name="bg_image_url" id="lc-bg-image-url" value="<?php echo esc_url( $s['bg_image_url'] ); ?>" placeholder="https://">
+                        <button type="button" class="lc-btn lc-btn-neutral lc-media-btn" data-target="bg_image_url"><?php $icon( 'upload', 16 ); ?><span><?php esc_html_e( 'Choose', 'loginaura' ); ?></span></button>
+                    </div></div>
             </div>
         </div>
 
         <div class="lc-section">
-            <h2 class="lc-section-title">Card</h2>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Card', 'loginaura' ); ?></h2>
             <div class="lc-row">
-                <div class="lc-field">
-                    <label>Card Background</label>
-                    <input type="text" name="card_bg_color" value="<?php echo esc_attr($s['card_bg_color']); ?>" class="lc-color-picker">
-                </div>
-                <div class="lc-field">
-                    <label>Card Width (px)</label>
-                    <input type="number" name="card_width" value="<?php echo absint($s['card_width']); ?>" min="280" max="600">
-                </div>
-                <div class="lc-field">
-                    <label>Border Radius (px)</label>
-                    <input type="number" name="card_border_radius" value="<?php echo absint($s['card_border_radius']); ?>" min="0" max="40">
-                </div>
+                <div class="lc-field"><label><?php esc_html_e( 'Card colour', 'loginaura' ); ?></label>
+                    <input type="text" name="card_bg_color" value="<?php echo esc_attr( $s['card_bg_color'] ); ?>" class="lc-color-picker"></div>
+                <div class="lc-field"><label for="lc-card-w"><?php esc_html_e( 'Width (px)', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-card-w" name="card_width" value="<?php echo absint( $s['card_width'] ); ?>" min="280" max="600"></div>
+                <div class="lc-field"><label for="lc-card-r"><?php esc_html_e( 'Corner radius (px)', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-card-r" name="card_border_radius" value="<?php echo absint( $s['card_border_radius'] ); ?>" min="0" max="40"></div>
             </div>
+            <div class="lc-row">
+                <div class="lc-field"><label for="lc-card-border"><?php esc_html_e( 'Border colour', 'loginaura' ); ?></label>
+                    <input type="text" id="lc-card-border" name="card_border_color" value="<?php echo esc_attr( $s['card_border_color'] ); ?>" placeholder="#e2e8f0">
+                    <span class="lc-hint"><?php esc_html_e( 'A hex code, rgb() or rgba() value, or “transparent”.', 'loginaura' ); ?></span></div>
+            </div>
+            <div class="lc-toggles"><?php $this->toggle( 'card_shadow', __( 'Soft shadow under the card', 'loginaura' ), '', $s ); ?></div>
         </div>
 
         <div class="lc-section">
-            <h2 class="lc-section-title">Accent & Button</h2>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Accent and button', 'loginaura' ); ?></h2>
             <div class="lc-row">
-                <div class="lc-field">
-                    <label>Accent Color</label>
-                    <input type="text" name="accent_color" value="<?php echo esc_attr($s['accent_color']); ?>" class="lc-color-picker">
-                </div>
-                <div class="lc-field">
-                    <label>Button Text Color</label>
-                    <input type="text" name="button_text_color" value="<?php echo esc_attr($s['button_text_color']); ?>" class="lc-color-picker">
-                </div>
-                <div class="lc-field">
-                    <label>Button Radius (px)</label>
-                    <input type="number" name="button_radius" value="<?php echo absint($s['button_radius']); ?>" min="0" max="50">
-                </div>
+                <div class="lc-field"><label><?php esc_html_e( 'Accent colour', 'loginaura' ); ?></label>
+                    <input type="text" name="accent_color" value="<?php echo esc_attr( $s['accent_color'] ); ?>" class="lc-color-picker"></div>
+                <div class="lc-field"><label><?php esc_html_e( 'Button text colour', 'loginaura' ); ?></label>
+                    <input type="text" name="button_text_color" value="<?php echo esc_attr( $s['button_text_color'] ); ?>" class="lc-color-picker"></div>
+                <div class="lc-field"><label for="lc-btn-r"><?php esc_html_e( 'Button corner radius (px)', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-btn-r" name="button_radius" value="<?php echo absint( $s['button_radius'] ); ?>" min="0" max="50"></div>
             </div>
-            <div class="lc-field">
-                <label>Button Label</label>
-                <input type="text" name="button_label" value="<?php echo esc_attr($s['button_label']); ?>" placeholder="Log In">
-            </div>
+            <div class="lc-field"><label for="lc-btn-label"><?php esc_html_e( 'Button wording', 'loginaura' ); ?></label>
+                <input type="text" id="lc-btn-label" name="button_label" value="<?php echo esc_attr( $s['button_label'] ); ?>" placeholder="<?php esc_attr_e( 'Leave blank for the WordPress wording', 'loginaura' ); ?>"></div>
         </div>
 
         <div class="lc-section">
-            <h2 class="lc-section-title">Inputs & Links</h2>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Fields and links', 'loginaura' ); ?></h2>
             <div class="lc-row">
-                <div class="lc-field">
-                    <label>Label Color</label>
-                    <input type="text" name="label_color" value="<?php echo esc_attr($s['label_color']); ?>" class="lc-color-picker">
-                </div>
-                <div class="lc-field">
-                    <label>Input Background</label>
-                    <input type="text" name="input_bg_color" value="<?php echo esc_attr($s['input_bg_color']); ?>" class="lc-color-picker">
-                </div>
-                <div class="lc-field">
-                    <label>Input Text Color</label>
-                    <input type="text" name="input_text_color" value="<?php echo esc_attr($s['input_text_color']); ?>" class="lc-color-picker">
-                </div>
+                <div class="lc-field"><label><?php esc_html_e( 'Label colour', 'loginaura' ); ?></label>
+                    <input type="text" name="label_color" value="<?php echo esc_attr( $s['label_color'] ); ?>" class="lc-color-picker"></div>
+                <div class="lc-field"><label><?php esc_html_e( 'Field background', 'loginaura' ); ?></label>
+                    <input type="text" name="input_bg_color" value="<?php echo esc_attr( $s['input_bg_color'] ); ?>" class="lc-color-picker"></div>
+                <div class="lc-field"><label><?php esc_html_e( 'Field text colour', 'loginaura' ); ?></label>
+                    <input type="text" name="input_text_color" value="<?php echo esc_attr( $s['input_text_color'] ); ?>" class="lc-color-picker"></div>
             </div>
             <div class="lc-row">
-                <div class="lc-field">
-                    <label>Link Color</label>
-                    <input type="text" name="link_color" value="<?php echo esc_attr($s['link_color']); ?>" class="lc-color-picker">
-                </div>
-                <div class="lc-field">
-                    <label>Link Hover Color</label>
-                    <input type="text" name="link_hover_color" value="<?php echo esc_attr($s['link_hover_color']); ?>" class="lc-color-picker">
-                </div>
+                <div class="lc-field"><label for="lc-input-border"><?php esc_html_e( 'Field border colour', 'loginaura' ); ?></label>
+                    <input type="text" id="lc-input-border" name="input_border_color" value="<?php echo esc_attr( $s['input_border_color'] ); ?>" placeholder="#8391a6"></div>
+                <div class="lc-field"><label><?php esc_html_e( 'Link colour', 'loginaura' ); ?></label>
+                    <input type="text" name="link_color" value="<?php echo esc_attr( $s['link_color'] ); ?>" class="lc-color-picker"></div>
+                <div class="lc-field"><label><?php esc_html_e( 'Link hover colour', 'loginaura' ); ?></label>
+                    <input type="text" name="link_hover_color" value="<?php echo esc_attr( $s['link_hover_color'] ); ?>" class="lc-color-picker"></div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- ── TAB: Form ── -->
-    <div class="lc-panel" id="lc-tab-form">
+    <!-- Form -->
+    <section class="lc-panel" id="lc-tab-form" role="tabpanel" aria-labelledby="lc-tabbtn-form" hidden>
         <div class="lc-section">
-            <h2 class="lc-section-title">Form Elements</h2>
+            <h2 class="lc-section-title"><?php esc_html_e( 'What the form shows', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'These hide the link on the page. They do not turn the feature off: registration, for example, is controlled in Settings > General.', 'loginaura' ); ?></p>
             <div class="lc-toggles">
-                <?php $this->toggle( 'show_lost_password', 'Show "Lost Password" link',  '', $s ); ?>
-                <?php $this->toggle( 'show_back_to_site',  'Show "Back to Site" link',   '', $s ); ?>
-                <?php $this->toggle( 'show_remember_me',   'Show "Remember Me" checkbox','', $s ); ?>
-                <?php $this->toggle( 'show_register_link', 'Show "Register" link',       '', $s ); ?>
+                <?php $this->toggle( 'show_lost_password', __( 'Lost password link', 'loginaura' ), '', $s ); ?>
+                <?php $this->toggle( 'show_back_to_site', __( 'Link back to the site', 'loginaura' ), '', $s ); ?>
+                <?php $this->toggle( 'show_remember_me', __( 'Remember me checkbox', 'loginaura' ), '', $s ); ?>
+                <?php $this->toggle( 'show_register_link', __( 'Register link', 'loginaura' ), '', $s ); ?>
             </div>
         </div>
         <div class="lc-section">
-            <h2 class="lc-section-title">Security</h2>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Error messages', 'loginaura' ); ?></h2>
             <div class="lc-toggles">
-                <?php $this->toggle( 'hide_login_errors', 'Hide specific error messages', 'Show a generic message instead of "incorrect username" or "wrong password"', $s ); ?>
+                <?php $this->toggle( 'hide_login_errors', __( 'Use one general message for wrong details', 'loginaura' ), __( 'Stops the page saying whether the username or the password was wrong, and whether an account exists.', 'loginaura' ), $s ); ?>
             </div>
-            <div class="lc-field" id="lc-error-msg-wrap" <?php echo empty($s['hide_login_errors']) ? 'style="display:none"' : ''; ?>>
-                <label>Custom Error Message</label>
-                <input type="text" name="generic_error_message" value="<?php echo esc_attr($s['generic_error_message']); ?>">
+            <div class="lc-field" id="lc-error-msg-wrap"<?php echo empty( $s['hide_login_errors'] ) ? ' hidden' : ''; ?>>
+                <label for="lc-generic-error"><?php esc_html_e( 'Message', 'loginaura' ); ?></label>
+                <input type="text" id="lc-generic-error" name="generic_error_message" value="<?php echo esc_attr( $s['generic_error_message'] ); ?>">
             </div>
         </div>
         <div class="lc-section">
-            <h2 class="lc-section-title">Footer Text</h2>
-            <div class="lc-field">
-                <label>Custom Footer Text (HTML allowed)</label>
-                <textarea name="custom_footer_text" rows="3" placeholder="© 2025 My Company. All rights reserved."><?php echo wp_kses_post($s['custom_footer_text']); ?></textarea>
-            </div>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Footer', 'loginaura' ); ?></h2>
+            <div class="lc-field"><label for="lc-footer-text"><?php esc_html_e( 'Footer text (basic HTML allowed)', 'loginaura' ); ?></label>
+                <textarea id="lc-footer-text" name="custom_footer_text" rows="3"><?php echo esc_textarea( $s['custom_footer_text'] ); ?></textarea></div>
             <div class="lc-toggles">
-                <?php $this->toggle( 'loginaura_badge', 'Show "Powered by LoginAura" link', 'Help us grow! Remove in Pro.', $s ); ?>
+                <?php $this->toggle( 'loginaura_badge', __( 'Show a “Login page by Login Aura” link', 'loginaura' ), __( 'Off by default. Switch it on if you would like to say thanks.', 'loginaura' ), $s ); ?>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- ── TAB: Redirects ── -->
-    <div class="lc-panel" id="lc-tab-redirects">
+    <!-- Redirects -->
+    <section class="lc-panel" id="lc-tab-redirects" role="tabpanel" aria-labelledby="lc-tabbtn-redirects" hidden>
         <div class="lc-section">
-            <h2 class="lc-section-title">Login Redirects</h2>
-            <p class="lc-section-desc">Leave blank to use WordPress default. Role-specific overrides the global redirect.</p>
-            <div class="lc-field">
-                <label>After Login — All Users (global fallback)</label>
-                <input type="url" name="redirect_after_login" value="<?php echo esc_url($s['redirect_after_login']); ?>" placeholder="https://yoursite.com/dashboard">
-            </div>
+            <h2 class="lc-section-title"><?php esc_html_e( 'After login', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'Leave a box empty to use the WordPress default. A role’s page wins over the page for everyone. If someone was sent to the login page from a link, they go back to that link instead.', 'loginaura' ); ?></p>
+            <div class="lc-field"><label for="lc-redirect-all"><?php esc_html_e( 'Everyone', 'loginaura' ); ?></label>
+                <input type="url" id="lc-redirect-all" name="redirect_after_login" value="<?php echo esc_url( $s['redirect_after_login'] ); ?>" placeholder="https://yoursite.com/account"></div>
             <div class="lc-redirect-grid">
-                <?php
-                $loginaura_roles = [
-                    'redirect_admin_role'      => '🛡️ Administrator',
-                    'redirect_editor_role'     => '✏️ Editor',
-                    'redirect_author_role'     => '📝 Author',
-                    'redirect_subscriber_role' => '👤 Subscriber',
-                ];
-                foreach ( $loginaura_roles as $loginaura_role_key => $loginaura_role_label ) : ?>
-                <div class="lc-field">
-                    <label><?php echo esc_html( $loginaura_role_label ); ?></label>
-                    <input type="url" name="<?php echo esc_attr( $loginaura_role_key ); ?>" value="<?php echo esc_url( $s[ $loginaura_role_key ] ); ?>" placeholder="Leave blank for default">
-                </div>
+                <?php foreach ( wp_roles()->get_names() as $role_key => $role_name ) : ?>
+                    <div class="lc-field">
+                        <label for="lc-role-<?php echo esc_attr( $role_key ); ?>"><?php echo esc_html( translate_user_role( $role_name ) ); ?></label>
+                        <input type="url" id="lc-role-<?php echo esc_attr( $role_key ); ?>" name="redirect_role_<?php echo esc_attr( $role_key ); ?>"
+                            value="<?php echo esc_url( $s[ 'redirect_role_' . $role_key ] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'WordPress default', 'loginaura' ); ?>">
+                    </div>
                 <?php endforeach; ?>
             </div>
         </div>
         <div class="lc-section">
-            <h2 class="lc-section-title">Logout Redirect</h2>
-            <div class="lc-field">
-                <label>After Logout — redirect to</label>
-                <input type="url" name="redirect_after_logout" value="<?php echo esc_url($s['redirect_after_logout']); ?>" placeholder="https://yoursite.com">
-            </div>
+            <h2 class="lc-section-title"><?php esc_html_e( 'After logout', 'loginaura' ); ?></h2>
+            <div class="lc-field"><label for="lc-redirect-out"><?php esc_html_e( 'Go to', 'loginaura' ); ?></label>
+                <input type="url" id="lc-redirect-out" name="redirect_after_logout" value="<?php echo esc_url( $s['redirect_after_logout'] ); ?>" placeholder="https://yoursite.com"></div>
+            <p class="lc-hint"><?php esc_html_e( 'WordPress only follows redirects to this site unless another address is allowed with the allowed_redirect_hosts filter.', 'loginaura' ); ?></p>
         </div>
-    </div>
+    </section>
 
-    <!-- ── TAB: Custom CSS ── -->
-    <div class="lc-panel" id="lc-tab-css">
+    <!-- Email link -->
+    <section class="lc-panel" id="lc-tab-magic" role="tabpanel" aria-labelledby="lc-tabbtn-magic" hidden>
         <div class="lc-section">
-            <h2 class="lc-section-title">Custom CSS</h2>
-            <p class="lc-section-desc">This CSS is appended after all LoginAura styles — your rules win. Targets <code>wp-login.php</code> only.</p>
-            <div class="lc-field">
-                <textarea name="custom_css" id="lc-custom-css" rows="16" placeholder="/* Your custom CSS here */
-body.login { }
-.login form { }
-.login input#wp-submit { }"><?php echo esc_textarea($s['custom_css']); ?></textarea>
-            </div>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Sign in with an email link', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'People can ask for a one-time link instead of typing a password. The link works once and expires after 10 minutes. The page gives the same answer whether or not the address has an account, and requests are limited so the form cannot be used to flood an inbox.', 'loginaura' ); ?></p>
+            <div class="lc-toggles"><?php $this->toggle( 'magic_link_enabled', __( 'Turn on sign-in by email link', 'loginaura' ), __( 'Adds a button under the login form.', 'loginaura' ), $s ); ?></div>
+            <div class="lc-field"><label for="lc-magic-label"><?php esc_html_e( 'Button wording', 'loginaura' ); ?></label>
+                <input type="text" id="lc-magic-label" name="magic_link_label" value="<?php echo esc_attr( $s['magic_link_label'] ); ?>" placeholder="<?php esc_attr_e( 'Email me a login link', 'loginaura' ); ?>"></div>
+            <div class="lc-notice lc-notice-info"><?php $icon( 'info', 18 ); ?><span><?php esc_html_e( 'Links are sent with WordPress’s own mail. If your site does not deliver email reliably, set up SMTP first. A link signs in without a password, so a two-step sign-in plugin will not ask for its code.', 'loginaura' ); ?></span></div>
         </div>
-    </div>
+    </section>
 
-    <!-- ── TAB: Advanced ── -->
-    <div class="lc-panel" id="lc-tab-advanced">
+    <!-- Security -->
+    <section class="lc-panel" id="lc-tab-security" role="tabpanel" aria-labelledby="lc-tabbtn-security" hidden>
         <div class="lc-section">
-            <h2 class="lc-section-title">Advanced Options</h2>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Limit failed sign-ins', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'After too many wrong attempts from one address, sign-in from that address is paused for a while.', 'loginaura' ); ?></p>
             <div class="lc-toggles">
-                <?php $this->toggle( 'remove_on_uninstall', 'Delete all settings on uninstall', 'When you uninstall the plugin, all LoginAura settings will be permanently deleted.', $s ); ?>
-            </div>
-        </div>
-        <div class="lc-section">
-            <h2 class="lc-section-title">Reset</h2>
-            <p class="lc-section-desc">Reset all LoginAura settings back to the defaults.</p>
-            <button type="button" id="lc-reset" class="lc-btn lc-btn-danger">🔄 Reset to Defaults</button>
-        </div>
-        <div class="lc-section lc-pro-cta-box">
-            <h3>🚀 Upgrade to LoginAura Pro</h3>
-            <p>Unlock premium themes, animations, Google social login, full analytics, WooCommerce integration, maintenance mode &amp; more.</p>
-            <div class="lc-pro-price">$29 <span>one-time</span></div>
-            <div class="lc-license-format">License format: LAUR-XXXX-XXXX-XXXX-XXXX</div>
-            <div class="lc-pro-grid">
-                <?php
-                $loginaura_pro_features = [
-                    '🎨 Premium themes & animations',
-                    '📐 Two-column login layout',
-                    '📊 Full login analytics',
-                    '🔒 Maintenance mode',
-                    '🏷️ White label mode',
-                    '🔵 Google social login',
-                    '🔗 Custom login URL',
-                    '📝 Custom registration fields',
-                    '🛒 WooCommerce integration',
-                    '↪️ Advanced role redirects',
-                    '📦 Import / export settings',
-                    '⚡ Priority support',
-                ];
-                foreach ( $loginaura_pro_features as $loginaura_pro_feature ) : ?>
-                <div class="lc-pro-item">✅ <?php echo esc_html( $loginaura_pro_feature ); ?></div>
-                <?php endforeach; ?>
-            </div>
-            <a href="https://pro.afficashpay.com/" target="_blank" class="lc-btn lc-btn-pro">⭐ Get LoginAura Pro — $29 one-time</a>
-        </div>
-    </div>
-
-
-    <!-- ── TAB: Magic Link ── -->
-    <div class="lc-panel" id="lc-tab-magic-link">
-        <div class="lc-section">
-            <h2 class="lc-section-title">✉️ Magic Link Login</h2>
-            <p class="lc-section-desc">Let users log in with a secure one-time email link — no password needed. The link expires in 10 minutes and works alongside the regular login form.</p>
-            <div class="lc-toggles">
-                <?php $this->toggle( 'magic_link_enabled', 'Enable Magic Link Login', 'Adds an email login button below the regular login form', $s ); ?>
-            </div>
-            <div class="lc-field">
-                <label>Button Label</label>
-                <input type="text" name="magic_link_label" value="<?php echo esc_attr( $s['magic_link_label'] ); ?>" placeholder="✉️ Email me a login link">
-                <span class="lc-hint">The text shown on the magic link button on your login page.</span>
-            </div>
-            <div class="lc-notice" style="background:rgba(245,184,46,0.07);border:1px solid rgba(245,184,46,0.2);color:#F5B82E;padding:12px 16px;border-radius:8px;font-size:0.82rem;margin-top:8px;">
-                ℹ️ Magic links are sent via WordPress's built-in mail system. Make sure your site has proper email/SMTP configured for reliable delivery.
-            </div>
-        </div>
-    </div>
-
-    <!-- ── TAB: Security ── -->
-    <div class="lc-panel" id="lc-tab-security">
-        <div class="lc-section">
-            <h2 class="lc-section-title">🛡️ Login Attempt Limiter</h2>
-            <p class="lc-section-desc">Protect your site from brute-force attacks. Block IPs automatically after too many failed login attempts.</p>
-            <div class="lc-toggles">
-                <?php $this->toggle( 'rate_limit_enabled', 'Enable Brute-Force Protection', 'Block IPs after too many failed login attempts', $s ); ?>
-                <?php $this->toggle( 'rate_limit_alert_email', 'Email admin on lockout', 'Send the site admin an email when an IP gets blocked', $s ); ?>
+                <?php $this->toggle( 'rate_limit_enabled', __( 'Turn on the limit', 'loginaura' ), '', $s ); ?>
+                <?php $this->toggle( 'rate_limit_alert_email', __( 'Email the site admin when an address is paused', 'loginaura' ), '', $s ); ?>
             </div>
             <div class="lc-row">
-                <div class="lc-field">
-                    <label>Max Attempts Before Lockout</label>
-                    <input type="number" name="rate_limit_attempts" value="<?php echo absint( $s['rate_limit_attempts'] ); ?>" min="2" max="20">
-                    <span class="lc-hint">Recommended: 5 attempts</span>
-                </div>
-                <div class="lc-field">
-                    <label>Attempt Window (minutes)</label>
-                    <input type="number" name="rate_limit_window" value="<?php echo absint( $s['rate_limit_window'] ); ?>" min="5" max="60">
-                    <span class="lc-hint">Track attempts within this time window</span>
-                </div>
-                <div class="lc-field">
-                    <label>Lockout Duration (minutes)</label>
-                    <input type="number" name="rate_limit_lockout" value="<?php echo absint( $s['rate_limit_lockout'] ); ?>" min="5" max="1440">
-                    <span class="lc-hint">How long to block the IP (recommended: 30 min)</span>
-                </div>
+                <div class="lc-field"><label for="lc-rl-attempts"><?php esc_html_e( 'Attempts allowed', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-rl-attempts" name="rate_limit_attempts" value="<?php echo absint( $s['rate_limit_attempts'] ); ?>" min="2" max="20">
+                    <span class="lc-hint"><?php esc_html_e( 'Between 2 and 20. 5 is a good start.', 'loginaura' ); ?></span></div>
+                <div class="lc-field"><label for="lc-rl-window"><?php esc_html_e( 'Counted over (minutes)', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-rl-window" name="rate_limit_window" value="<?php echo absint( $s['rate_limit_window'] ); ?>" min="5" max="60"></div>
+                <div class="lc-field"><label for="lc-rl-lock"><?php esc_html_e( 'Paused for (minutes)', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-rl-lock" name="rate_limit_lockout" value="<?php echo absint( $s['rate_limit_lockout'] ); ?>" min="5" max="1440"></div>
             </div>
+            <div class="lc-field"><label for="lc-proxy"><?php esc_html_e( 'Visitor address comes from', 'loginaura' ); ?></label>
+                <select id="lc-proxy" name="trusted_proxy_header">
+                    <option value=""><?php esc_html_e( 'The connection itself (right for most sites)', 'loginaura' ); ?></option>
+                    <?php foreach ( LoginAura_Rate_Limit::PROXY_HEADERS as $header => $header_label ) : ?>
+                        <option value="<?php echo esc_attr( $header ); ?>" <?php selected( $s['trusted_proxy_header'], $header ); ?>><?php echo esc_html( $header_label ); ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <span class="lc-hint"><?php esc_html_e( 'Choose a header only if your site sits behind a proxy or CDN that sets it. Anyone can send these headers themselves, so never choose one your host does not set.', 'loginaura' ); ?></span></div>
         </div>
-    </div>
+    </section>
 
-    </form><!-- end #lc-form -->
+    <!-- Custom CSS -->
+    <section class="lc-panel" id="lc-tab-css" role="tabpanel" aria-labelledby="lc-tabbtn-css" hidden>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Custom CSS', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'Added after Login Aura’s own styles, on the login page only, so your rules win.', 'loginaura' ); ?></p>
+            <div class="lc-field"><label class="screen-reader-text" for="lc-custom-css"><?php esc_html_e( 'Custom CSS', 'loginaura' ); ?></label>
+                <textarea name="custom_css" id="lc-custom-css" rows="14" spellcheck="false" placeholder="/* body.login { } */"><?php echo esc_textarea( $s['custom_css'] ); ?></textarea></div>
+        </div>
+    </section>
 
-    <!-- Sticky save bar -->
+    <!-- Add-ons -->
+    <section class="lc-panel" id="lc-tab-addons" role="tabpanel" aria-labelledby="lc-tabbtn-addons" hidden>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Add-ons', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'Add-ons are separate plugins that build on Login Aura. Each one has its own licence key. Login Aura itself is free and needs no key.', 'loginaura' ); ?></p>
+            <?php
+            $addons = LoginAura_Addon_License::registered();
+            if ( ! $addons ) :
+                ?>
+                <p class="lc-empty"><?php esc_html_e( 'No add-ons are installed.', 'loginaura' ); ?></p>
+            <?php else : foreach ( $addons as $addon_slug => $addon ) :
+                $client  = LoginAura_Addon_License::client( $addon_slug );
+                $status  = $client ? (array) $client->status() : [];
+                $keyword = LoginAura_Addon_License::status_of( $addon_slug );
+                $error   = isset( $_GET['ksnlc_error'] ) ? sanitize_text_field( rawurldecode( wp_unslash( $_GET['ksnlc_error'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+                ?>
+                <div class="lc-addon">
+                    <div class="lc-addon-head">
+                        <strong><?php echo esc_html( $addon['name'] ); ?></strong>
+                        <span class="lc-pill lc-pill-<?php echo esc_attr( $keyword ); ?>"><?php echo esc_html( LoginAura_Addon_License::status_label( $keyword ) ); ?></span>
+                    </div>
+                    <?php if ( $error ) : ?><p class="lc-addon-error"><?php echo esc_html( $error ); ?></p><?php endif; ?>
+                    <?php if ( ! empty( $status['expires_at'] ) ) : ?>
+                        <p class="lc-hint"><?php
+                            /* translators: %s: date */
+                            printf( esc_html__( 'Renews or expires on %s.', 'loginaura' ), esc_html( wp_date( get_option( 'date_format' ), (int) strtotime( (string) $status['expires_at'] ) ) ) );
+                        ?></p>
+                    <?php endif; ?>
+                    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="lc-inline">
+                        <?php wp_nonce_field( 'ksnlc_' . $addon['product'] ); ?>
+                        <input type="hidden" name="action" value="ksnlc_<?php echo esc_attr( $addon['product'] ); ?>">
+                        <?php if ( ! empty( $status['has_key'] ) ) : ?>
+                            <button class="lc-btn lc-btn-neutral" name="op" value="check"><?php esc_html_e( 'Check now', 'loginaura' ); ?></button>
+                            <button class="lc-btn lc-btn-danger" name="op" value="deactivate"><?php esc_html_e( 'Deactivate on this site', 'loginaura' ); ?></button>
+                        <?php else : ?>
+                            <input type="text" name="license_key" autocomplete="off" placeholder="KSN-XXXXX-XXXXX-XXXXX-XXXXX" aria-label="<?php esc_attr_e( 'Licence key', 'loginaura' ); ?>">
+                            <button class="lc-btn lc-btn-primary" name="op" value="activate"><?php $icon( 'key', 16 ); ?><span><?php esc_html_e( 'Activate', 'loginaura' ); ?></span></button>
+                        <?php endif; ?>
+                    </form>
+                </div>
+            <?php endforeach; endif; ?>
+        </div>
+    </section>
+
+    <!-- Advanced -->
+    <section class="lc-panel" id="lc-tab-advanced" role="tabpanel" aria-labelledby="lc-tabbtn-advanced" hidden>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Uninstall', 'loginaura' ); ?></h2>
+            <div class="lc-toggles"><?php $this->toggle( 'remove_on_uninstall', __( 'Delete all settings when the plugin is deleted', 'loginaura' ), __( 'Your settings are kept when you only deactivate it.', 'loginaura' ), $s ); ?></div>
+        </div>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Reset', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'Put every setting back to the Aura defaults.', 'loginaura' ); ?></p>
+            <button type="button" id="lc-reset" class="lc-btn lc-btn-danger"><?php $icon( 'refresh-cw', 16 ); ?><span><?php esc_html_e( 'Reset to defaults', 'loginaura' ); ?></span></button>
+        </div>
+    </section>
+
+    </form>
+
     <div class="lc-save-bar">
-        <span id="lc-unsaved" style="display:none">⚠️ You have unsaved changes</span>
-        <button id="lc-save-bottom" class="lc-btn lc-btn-primary">Save Settings</button>
+        <span id="lc-unsaved" hidden><?php $icon( 'info', 16 ); ?><span><?php esc_html_e( 'You have unsaved changes.', 'loginaura' ); ?></span></span>
+        <button type="button" id="lc-save-bottom" class="lc-btn lc-btn-primary">
+            <span class="lc-btn-text"><?php esc_html_e( 'Save changes', 'loginaura' ); ?></span>
+            <span class="lc-btn-loading" hidden><?php esc_html_e( 'Saving…', 'loginaura' ); ?></span>
+        </button>
     </div>
 
-    <div class="lc-footer-credit">
-        Built with ❤️ by <a href="https://afficashpay.com/loginaura" target="_blank" rel="noopener">LoginAura</a>
-        &nbsp;·&nbsp;
-        A product of <a href="https://afficashpay.com" target="_blank" rel="noopener">Veyron Holdings Group</a>
-    </div>
-    <!-- Plugin footer credit -->
-    <div class="lc-footer-credit">
-        <?php esc_html_e( 'LoginAura', 'loginaura' ); ?> &mdash;
-        <?php
-        printf(
-            /* translators: %s: company name with link */
-            esc_html__( 'Powered by %s', 'loginaura' ),
-            '<a href="https://veyronholdings.com" target="_blank" rel="noopener">Veyron Holdings Group</a>'
-        );
-        ?>
-    </div>
-
-</div><!-- .lc-wrap -->
+    <p class="lc-footer-credit">
+        <?php esc_html_e( 'Login Aura, a product of', 'loginaura' ); ?>
+        <a href="https://afficashpay.com" target="_blank" rel="noopener">Veyron Holdings Group</a>
+    </p>
+</div>
