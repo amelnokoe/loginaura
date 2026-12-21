@@ -369,3 +369,18 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 .lc-details > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
 .lc-details[open] > summary::before { transform: rotate(45deg); }
 .lc-details .lc-field { margin-top: 14px; }
+
+/* Exact live preview: the real login page in two stacked frames, swapped when the new one has loaded */
+.lc-side-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.lc-side-head .lc-guide-side-title { margin: 0; }
+.lc-views { display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; background: #fff; border: 1px solid var(--la-line); }
+.lc-view { padding: 4px 12px; border: 0; border-radius: 99px; background: transparent; font: inherit; font-size: 12px; font-weight: 600; color: var(--la-slate-600); cursor: pointer; }
+.lc-view.is-on { background: color-mix(in srgb, var(--la-primary) 14%, #fff); color: var(--la-primary-hover); }
+.lc-view:focus-visible { outline: 2px solid var(--la-primary); outline-offset: 2px; }
+.lc-frame-wrap { position: relative; overflow: hidden; border-radius: 20px; border: 1px solid var(--la-line); background: #fff; box-shadow: 0 12px 28px -18px rgba(59, 7, 100, .28); min-height: 120px; }
+.lc-frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.lc-frame.is-on { opacity: 1; }
+.lc-frame-wrap[aria-busy="true"]::after { content: ""; position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--la-slate-200); border-top-color: var(--la-primary); animation: lc-spin .7s linear infinite; z-index: 2; }
+@keyframes lc-spin { to { transform: rotate(360deg); } }
+.lc-frame-msg { position: absolute; inset: auto 12px 12px; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--la-amber-50); color: var(--la-amber-700); font-size: 12.5px; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .lc-frame { transition: none; } .lc-frame-wrap[aria-busy="true"]::after { animation: none; } }

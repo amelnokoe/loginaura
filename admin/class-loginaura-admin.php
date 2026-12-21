@@ -25,6 +25,7 @@ class LoginAura_Admin {
         add_action( 'wp_ajax_loginaura_save',  [ $this, 'ajax_save' ] );
         add_action( 'wp_ajax_loginaura_reset', [ $this, 'ajax_reset' ] );
         add_action( 'wp_ajax_loginaura_guide', [ $this, 'ajax_guide' ] );
+        add_action( 'wp_ajax_loginaura_draft', [ $this, 'ajax_draft' ] );
         add_action( 'admin_init',            [ $this, 'maybe_open_guide' ] );
         add_filter( 'plugin_action_links_' . plugin_basename( LOGINAURA_FILE ), [ $this, 'plugin_links' ] );
         add_filter( 'admin_body_class',      [ $this, 'admin_body_class' ] );
@@ -150,16 +151,32 @@ class LoginAura_Admin {
             wp_send_json_error( [ 'message' => __( 'You do not have permission to do that.', 'loginaura' ) ], 403 );
         }
 
-        $raw  = isset( $_POST['settings'] ) && is_array( $_POST['settings'] ) ? wp_unslash( $_POST['settings'] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- every key is cleaned in sanitize().
+        $data = $this->posted_settings();
+
+        loginaura()->save( self::sanitize( $data ) );
+        wp_send_json_success( [ 'message' => __( 'Settings saved.', 'loginaura' ) ] );
+    }
+
+    /** The settings the screen posted, as plain strings (they are cleaned by sanitize()). */
+    private function posted_settings(): array {
+        $raw  = isset( $_POST['settings'] ) && is_array( $_POST['settings'] ) ? wp_unslash( $_POST['settings'] ) : []; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- nonce checked by the caller; every key is cleaned in sanitize().
         $data = [];
         foreach ( $raw as $key => $value ) {
             if ( is_scalar( $value ) ) {
                 $data[ sanitize_key( (string) $key ) ] = (string) $value;
             }
         }
+        return $data;
+    }
 
-        loginaura()->save( self::sanitize( $data ) );
-        wp_send_json_success( [ 'message' => __( 'Settings saved.', 'loginaura' ) ] );
+    /** Keep the settings as they are being edited as a short-lived draft, and say where to see them. Nothing real is changed. */
+    public function ajax_draft(): void {
+        check_ajax_referer( 'loginaura_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( [ 'message' => __( 'You do not have permission to do that.', 'loginaura' ) ], 403 );
+        }
+        $draft = wp_parse_args( self::sanitize( $this->posted_settings() ), LoginAura_Settings::defaults() );
+        wp_send_json_success( [ 'url' => LoginAura_Preview::store( get_current_user_id(), $draft ) ] );
     }
 
     public function ajax_reset(): void {
@@ -242,16 +259,7 @@ class LoginAura_Admin {
     public function plugin_links( $links ): array {
         $links   = is_array( $links ) ? $links : [];
         $links[] = '<a href="' . esc_url( admin_url( 'admin.php?page=' . LOGINAURA_SLUG ) ) . '">' . esc_html__( 'Settings', 'loginaura' ) . '</a>';
-        $links[] = '<a href="' . esc_url( self::customizer_url() ) . '">' . esc_html__( 'Live preview', 'loginaura' ) . '</a>';
         return $links;
-    }
-
-    /** Customizer opened on the Login Aura panel, previewing the login page. */
-    public static function customizer_url(): string {
-        return add_query_arg(
-            [ 'autofocus[panel]' => 'loginaura_panel', 'url' => rawurlencode( wp_login_url() ) ],
-            admin_url( 'customize.php' )
-        );
     }
 
     public function page(): void {

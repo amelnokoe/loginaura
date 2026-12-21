@@ -110,12 +110,15 @@ class LoginAura_Settings {
 
     // ── Getter ──
     public function get( string $key, $fallback = null ) {
-        return $this->settings[ $key ] ?? $fallback;
+        $all = $this->all();
+        return $all[ $key ] ?? $fallback;
     }
 
     // ── Get all ──
     public function all(): array {
-        return $this->settings;
+        // The settings screen's preview shows the unsaved draft (administrators only; see LoginAura_Preview).
+        $draft = LoginAura_Preview::draft();
+        return null !== $draft ? wp_parse_args( $draft, self::defaults() ) : $this->settings;
     }
 
     // ── Save ──

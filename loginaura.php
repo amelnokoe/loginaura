@@ -28,7 +28,7 @@ require_once LOGINAURA_DIR . 'includes/class-loginaura-settings.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-icons.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-login.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-redirects.php';
-require_once LOGINAURA_DIR . 'includes/class-loginaura-customizer.php';
+require_once LOGINAURA_DIR . 'includes/class-loginaura-preview.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-magic-link.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-rate-limit.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-licensing.php';
@@ -44,7 +44,7 @@ function loginaura_init() {
     LoginAura_Settings::instance();
     LoginAura_Login::instance();
     LoginAura_Redirects::instance();
-    LoginAura_Customizer::instance();
+    LoginAura_Preview::init();
     LoginAura_Magic_Link::instance();
     LoginAura_Rate_Limit::instance();
 

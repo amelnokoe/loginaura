@@ -36,58 +36,62 @@
     $(document).on('click', '.lc-status-go', function () { openTab($(this).data('go')); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
 
-    // ── Live preview: a sketch of the login page, redrawn from the form ──
-    var pvTimer = null;
-    function schedulePreview() { window.clearTimeout(pvTimer); pvTimer = window.setTimeout(renderPreview, 30); }
-    function val(name) { var $f = $form.find('[name="' + name + '"]').first(); return $f.length ? String($f.val() || '') : ''; }
-    function on(name) { return val(name) === '1'; }
-    function renderPreview() {
-        var el = document.getElementById('lc-pv');
-        if (!el) { return; }
-        var st = el.style, bg;
-        var type = val('bg_type');
-        if (type === 'gradient') { bg = 'linear-gradient(' + (parseInt(val('bg_gradient_angle'), 10) || 0) + 'deg,' + val('bg_gradient_from') + ',' + val('bg_gradient_to') + ')'; }
-        else if (type === 'image' && val('bg_image_url')) { bg = 'center / cover no-repeat url("' + val('bg_image_url').replace(/["\\]/g, '') + '")'; }
-        else { bg = val('bg_color'); }
-        var accent = val('accent_color');
-        if (bg) { st.setProperty('--pv-bg', bg); }
-        st.setProperty('--pv-card', val('card_bg_color'));
-        st.setProperty('--pv-border', val('card_border_color') || 'transparent');
-        st.setProperty('--pv-label', val('label_color'));
-        st.setProperty('--pv-input', val('input_bg_color'));
-        st.setProperty('--pv-input-border', val('input_border_color'));
-        st.setProperty('--pv-input-text', val('input_text_color'));
-        st.setProperty('--pv-accent', accent);
-        st.setProperty('--pv-btn-text', val('button_text_color'));
-        st.setProperty('--pv-link', val('link_color') || accent);
-        st.setProperty('--pv-radius', (parseInt(val('card_border_radius'), 10) || 0) + 'px');
-        st.setProperty('--pv-btn-radius', (parseInt(val('button_radius'), 10) || 0) + 'px');
-        st.setProperty('--pv-shadow', on('card_shadow') ? '0 10px 30px -14px rgba(15,23,42,.35)' : 'none');
-        var w = parseInt(val('card_width'), 10) || 400;
-        st.setProperty('--pv-card-w', Math.round(Math.min(100, Math.max(70, (w / 400) * 88))) + '%');
-        el.classList.toggle('has-line', on('show_shimmer_line'));
+    // ── Live preview: the real login page, drawn from the unsaved form ──
+    // Each change is sent as a short-lived draft; the page is then loaded in a hidden frame and swapped in once ready.
+    var VIEWS = { desktop: [640, 800], phone: [390, 760] }; // virtual width and height of the framed page
+    var view = 'desktop', frames = ['lc-frame-a', 'lc-frame-b'], front = 0, pvTimer = null, pvSeq = 0, pvStarted = false;
 
-        var logo = document.getElementById('lc-pv-logo'), url = val('logo_url');
-        if (url) {
-            if (logo.getAttribute('data-url') !== url) {
-                logo.innerHTML = ''; var img = new Image(); img.alt = ''; img.src = url; logo.appendChild(img); logo.setAttribute('data-url', url);
-            }
-        } else if (logo.getAttribute('data-url') !== '') {
-            logo.innerHTML = logo.getAttribute('data-icon') || ''; logo.setAttribute('data-url', '');
-        }
-        document.getElementById('lc-pv-tag').textContent = val('tagline') || cfg.default_tagline;
-        document.getElementById('lc-pv-btn').textContent = val('button_label') || cfg.default_button;
-        var badge = document.getElementById('lc-pv-badge');
-        badge.hidden = !(on('show_badge') && val('badge_text'));
-        badge.textContent = val('badge_text');
-        var magic = document.getElementById('lc-pv-magic');
-        magic.hidden = !on('magic_link_enabled');
-        magic.textContent = val('magic_link_label') || cfg.default_magic;
-        var foot = document.getElementById('lc-pv-foot');
-        var ft = val('custom_footer_text').replace(/<[^>]*>/g, '').trim();
-        foot.hidden = !ft; foot.textContent = ft;
+    function fitFrames() {
+        var wrap = document.getElementById('lc-frame-wrap');
+        if (!wrap) { return; }
+        var size = VIEWS[view], scale = Math.min(1, wrap.clientWidth / size[0]);
+        wrap.style.height = Math.round(size[1] * scale) + 'px';
+        frames.forEach(function (id) {
+            var f = document.getElementById(id);
+            f.style.width = size[0] + 'px';
+            f.style.height = size[1] + 'px';
+            f.style.transform = 'scale(' + scale + ')';
+        });
     }
-    (function () { var l = document.getElementById('lc-pv-logo'); if (l) { l.setAttribute('data-icon', l.innerHTML); l.setAttribute('data-url', ''); } })();
+
+    function schedulePreview() {
+        if (!document.getElementById('lc-frame-wrap')) { return; }
+        window.clearTimeout(pvTimer);
+        pvTimer = window.setTimeout(loadPreview, pvStarted ? 500 : 0);
+        pvStarted = true;
+    }
+
+    function loadPreview() {
+        var mine = ++pvSeq;
+        $('#lc-frame-wrap').attr('aria-busy', 'true');
+        $.post(cfg.ajaxurl, { action: 'loginaura_draft', nonce: cfg.nonce, settings: collect() })
+            .done(function (res) {
+                if (mine !== pvSeq) { return; } // a newer change is already on its way
+                if (!res || !res.success) { return previewFailed(); }
+                var next = document.getElementById(frames[1 - front]);
+                next.onload = function () {
+                    if (mine !== pvSeq) { return; }
+                    document.getElementById(frames[front]).classList.remove('is-on');
+                    next.classList.add('is-on');
+                    front = 1 - front;
+                    $('#lc-frame-wrap').attr('aria-busy', 'false');
+                    $('#lc-frame-msg').prop('hidden', true);
+                };
+                next.src = res.data.url;
+            })
+            .fail(function () { if (mine === pvSeq) { previewFailed(); } });
+    }
+    function previewFailed() { $('#lc-frame-wrap').attr('aria-busy', 'false'); $('#lc-frame-msg').prop('hidden', false); }
+
+    $(document).on('click', '.lc-view', function () {
+        view = $(this).data('view');
+        $('.lc-view').removeClass('is-on').attr('aria-pressed', 'false');
+        $(this).addClass('is-on').attr('aria-pressed', 'true');
+        fitFrames();
+    });
+    $(window).on('resize', fitFrames);
+    // The column is only visible beside Overview and Design; fit again whenever it shows.
+    $(document).on('click', '.lc-nav-link, .lc-subtab, .lc-status-go', function () { window.setTimeout(fitFrames, 0); });
 
     // ── Colour pickers ──
     function pickerChanged() {
@@ -258,5 +262,6 @@
             })
             .fail(function () { showError(); });
     });
-    renderPreview();
+    fitFrames();
+    loadPreview();
 }(jQuery));

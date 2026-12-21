@@ -139,7 +139,6 @@ foreach ( $groups as $group_key => $group ) {
             <h2 class="lc-section-title"><?php esc_html_e( 'Jump to', 'loginaura' ); ?></h2>
             <div class="lc-guide-actions lc-left">
                 <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( wp_login_url() ); ?>" target="_blank" rel="noopener"><?php $icon( 'eye', 16 ); ?><span><?php esc_html_e( 'View login page', 'loginaura' ); ?></span></a>
-                <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( LoginAura_Admin::customizer_url() ); ?>"><?php $icon( 'palette', 16 ); ?><span><?php esc_html_e( 'Edit in the Customizer', 'loginaura' ); ?></span></a>
                 <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( LoginAura_Admin::guide_url() ); ?>"><?php $icon( 'sliders', 16 ); ?><span><?php esc_html_e( 'Setup guide', 'loginaura' ); ?></span></a>
             </div>
         </div>
@@ -484,24 +483,21 @@ foreach ( $groups as $group_key => $group ) {
     </form>
 
     </div>
-    <aside class="lc-side" id="lc-side" aria-label="<?php esc_attr_e( 'Preview of your login page', 'loginaura' ); ?>">
-        <p class="lc-guide-side-title"><?php esc_html_e( 'Live preview', 'loginaura' ); ?></p>
-        <div class="lc-pv" id="lc-pv">
-            <div class="lc-pv-card">
-                <span class="lc-pv-badge" id="lc-pv-badge" hidden></span>
-                <div class="lc-pv-logo" id="lc-pv-logo"><?php $icon( 'lock', 26 ); ?></div>
-                <p class="lc-pv-tag" id="lc-pv-tag"></p>
-                <span class="lc-pv-label"><?php esc_html_e( 'Username or email', 'loginaura' ); ?></span>
-                <span class="lc-pv-input"></span>
-                <span class="lc-pv-label"><?php esc_html_e( 'Password', 'loginaura' ); ?></span>
-                <span class="lc-pv-input"></span>
-                <span class="lc-pv-btn" id="lc-pv-btn"><?php esc_html_e( 'Sign in', 'loginaura' ); ?></span>
-                <span class="lc-pv-magic" id="lc-pv-magic" hidden></span>
-                <span class="lc-pv-link"><?php esc_html_e( 'Lost your password?', 'loginaura' ); ?></span>
+    <aside class="lc-side" id="lc-side" aria-label="<?php esc_attr_e( 'Live preview of your login page', 'loginaura' ); ?>">
+        <div class="lc-side-head">
+            <p class="lc-guide-side-title"><?php esc_html_e( 'Live preview', 'loginaura' ); ?></p>
+            <div class="lc-views" role="group" aria-label="<?php esc_attr_e( 'Screen size', 'loginaura' ); ?>">
+                <button type="button" class="lc-view is-on" data-view="desktop" aria-pressed="true"><?php esc_html_e( 'Desktop', 'loginaura' ); ?></button>
+                <button type="button" class="lc-view" data-view="phone" aria-pressed="false"><?php esc_html_e( 'Phone', 'loginaura' ); ?></button>
             </div>
-            <p class="lc-pv-foot" id="lc-pv-foot" hidden></p>
         </div>
-        <p class="lc-hint"><?php esc_html_e( 'A close sketch. Open the real page to check the details.', 'loginaura' ); ?></p>
+        <div class="lc-frame-wrap" id="lc-frame-wrap" aria-busy="true">
+            <iframe class="lc-frame is-on" id="lc-frame-a" title="<?php esc_attr_e( 'Your login page, with your changes', 'loginaura' ); ?>" tabindex="-1" loading="eager"></iframe>
+            <iframe class="lc-frame" id="lc-frame-b" title="" aria-hidden="true" tabindex="-1" loading="eager"></iframe>
+            <p class="lc-frame-msg" id="lc-frame-msg" hidden><?php esc_html_e( 'The preview could not load.', 'loginaura' ); ?></p>
+        </div>
+        <p class="lc-hint"><?php esc_html_e( 'This is your real login page with your unsaved changes. Nothing changes for visitors until you save.', 'loginaura' ); ?>
+            <a href="<?php echo esc_url( wp_login_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open the saved page', 'loginaura' ); ?></a></p>
     </aside>
     </div>
 

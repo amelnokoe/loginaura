@@ -1,6 +1,6 @@
 === Login Aura ===
 Contributors: amel65, dehblakklehbol
-Tags: custom login, login page, login customizer, login logo, magic link
+Tags: custom login, login page, login logo, magic link, login security
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -12,7 +12,7 @@ Give your WordPress login page your own look. Add your logo, colours and backgro
 
 == Description ==
 
-**Your site has a look. Your login page should have it too.** Login Aura replaces the plain WordPress login screen with one that carries your logo, your colours and your background. Pick a theme, change what you like, and see it in the Customizer before you save. There is no code to write.
+**Your site has a look. Your login page should have it too.** Login Aura replaces the plain WordPress login screen with one that carries your logo, your colours and your background. Pick a theme, change what you like, and watch your real login page update beside the settings before you save. There is no code to write.
 
 It is for agencies handing a site to a client, schools and churches with members who sign in, communities, and anyone who wants the first screen to feel like the rest of the site.
 
@@ -114,7 +114,7 @@ No. Your saved look stays exactly as it was. The new Aura theme is the starting 
 2. The Dark theme.
 3. The Minimal theme.
 4. The settings screen, where you choose a theme and set up the form.
-5. The live preview in the WordPress Customizer.
+5. The live preview beside the settings: your real login page, with changes you have not saved yet.
 6. Sign in with an email link, under the login button.
 7. The standard WordPress login page, before Login Aura.
 
@@ -123,6 +123,9 @@ No. Your saved look stays exactly as it was. The new Aura theme is the starting 
 = 1.3.0 =
 * New: the Aura look. Settings screen and login page now follow the same design as Eventry Aura and Booking Aura, with real icons in place of emoji and a calm indigo-and-slate palette.
 * New: an Aura theme (the default for new installs), a redesigned Dark theme, and a Minimal theme with readable contrast.
+* New: a setup guide that opens after you activate the plugin: pick a look, add your logo, turn on protection, with a live preview.
+* New: the settings screen is organised into Overview, Design, Sign-in, Security, Add-ons and Tools, with a live preview of your real login page (including changes you have not saved) beside Overview and Design.
+* Changed: the WordPress Customizer panel is gone. The same settings, with a more exact preview, are in the settings screen. Saved settings are not affected.
 * New: redirects for every role on your site, not only four.
 * New: choose which header carries the visitor's address, for sites behind a proxy or CDN.
 * New: one general error message now also covers the lost password screen.
