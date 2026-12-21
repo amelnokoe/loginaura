@@ -100,8 +100,8 @@ body.login::before, body.login::after { pointer-events: none; z-index: 0; }
     font-size: 13px; line-height: 1.5; box-shadow: none !important;
 }
 .login .message, .login .success { border-color: var(--la-accent-ring) !important; background: var(--la-accent-soft) !important; }
-.login #login_error, .loginaura-notice-error { background: #fff1f2 !important; border-color: #fecdd3 !important; color: #9f1239 !important; }
-.loginaura-tone-dark .login #login_error, .loginaura-tone-dark .loginaura-notice-error { background: rgba(244, 63, 94, .14) !important; border-color: rgba(251, 113, 133, .45) !important; color: #fecdd3 !important; }
+.login #login_error, .login .loginaura-notice.loginaura-notice-error { background: #fff1f2 !important; border-color: #fecdd3 !important; color: #9f1239 !important; }
+.loginaura-tone-dark .login #login_error, .loginaura-tone-dark .login .loginaura-notice.loginaura-notice-error { background: rgba(244, 63, 94, .14) !important; border-color: rgba(251, 113, 133, .45) !important; color: #fecdd3 !important; }
 .login #login_error a, .login .message a { color: inherit !important; text-decoration: underline; }
 .login .loginaura-notice { background: #fffbeb !important; border-color: #fde68a !important; color: #92400e !important; }
 .loginaura-tone-dark .login .loginaura-notice { background: rgba(245, 158, 11, .14) !important; border-color: rgba(251, 191, 36, .4) !important; color: #fde68a !important; }

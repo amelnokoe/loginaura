@@ -126,6 +126,7 @@ $tabs  = [
                 </div>
                 <input type="hidden" name="logo_url" id="lc-logo-url" value="<?php echo esc_url( $s['logo_url'] ); ?>">
             </div>
+            <div class="lc-toggles"><?php $this->toggle( 'hide_wp_logo', __( 'Hide the WordPress logo when no logo is set', 'loginaura' ), '', $s ); ?></div>
             <div class="lc-row">
                 <div class="lc-field"><label for="lc-logo-w"><?php esc_html_e( 'Logo width (px)', 'loginaura' ); ?></label>
                     <input type="number" id="lc-logo-w" name="logo_width" value="<?php echo absint( $s['logo_width'] ); ?>" min="40" max="400"></div>

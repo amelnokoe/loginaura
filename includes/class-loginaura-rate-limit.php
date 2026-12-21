@@ -32,7 +32,10 @@ class LoginAura_Rate_Limit {
 
     private function hooks(): void {
         add_action( 'wp_login_failed', [ $this, 'record_failure' ] );
+        // Checked twice: early, to refuse before the password is looked at, and late, because WordPress's own
+        // password check (priority 20) ignores an earlier error and would let a correct guess in.
         add_filter( 'authenticate',    [ $this, 'check_lockout' ], 1, 3 );
+        add_filter( 'authenticate',    [ $this, 'check_lockout' ], 100, 3 );
         add_action( 'wp_login',        [ $this, 'clear_on_success' ], 10, 2 );
         add_filter( 'login_message',   [ $this, 'remaining_notice' ] );
     }

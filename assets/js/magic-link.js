@@ -12,6 +12,11 @@
         var msg     = document.getElementById('loginaura-magic-msg');
         if (!trigger || !row || !input || !send || !msg) { return; }
 
+        // WordPress prints this block before "Remember me"; it reads better under the sign-in button.
+        var wrap = trigger.closest('.loginaura-magic-wrap');
+        var submit = document.querySelector('#loginform .submit');
+        if (wrap && submit && submit.parentNode) { submit.parentNode.insertBefore(wrap, submit.nextSibling); }
+
         function show(kind, text) {
             msg.className = 'loginaura-magic-msg ' + kind;
             msg.textContent = text;

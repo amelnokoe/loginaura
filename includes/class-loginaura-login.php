@@ -28,6 +28,7 @@ class LoginAura_Login {
         add_filter( 'login_message',         [ $this, 'tagline' ] );
         add_action( 'login_footer',          [ $this, 'footer' ] );
         add_filter( 'wp_login_errors',       [ $this, 'maybe_hide_errors' ] );
+        add_filter( 'lostpassword_errors',   [ $this, 'maybe_hide_errors' ] );
         add_filter( 'login_body_class',      [ $this, 'body_class' ] );
         add_filter( 'gettext',               [ $this, 'button_label' ], 10, 3 );
     }

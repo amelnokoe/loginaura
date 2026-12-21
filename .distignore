@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+.distignore
+assets/wporg
+docs
+tests
+README.md
+phpcs.xml
+*.zip
