@@ -29,7 +29,7 @@ class LoginAura_Admin {
     // ── Add body class for full-width canvas styling ──
     public function admin_body_class( string $classes ): string {
         $screen = get_current_screen();
-        if ( $screen && $screen->id === 'toplevel_page_loginaura' ) {
+        if ( $screen && ( $screen->id === 'toplevel_page_loginaura' || $screen->base === 'toplevel_page_loginaura' ) ) {
             $classes .= ' loginaura-fullscreen';
         }
         return $classes;
@@ -42,7 +42,7 @@ class LoginAura_Admin {
             'manage_options',
             LOGINAURA_SLUG,
             [ $this, 'page' ],
-            'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#F5B82E"/><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-size="11" font-family="sans-serif" fill="#070E1A" font-weight="bold">LA</text></svg>' ),
+            'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="#a0a5aa"><path d="M10 1C6.686 1 4 3.686 4 7v1H3a1 1 0 00-1 1v9a1 1 0 001 1h14a1 1 0 001-1V9a1 1 0 00-1-1h-1V7c0-3.314-2.686-6-6-6zm0 2a4 4 0 014 4v1H6V7a4 4 0 014-4zm0 8a2 2 0 110 4 2 2 0 010-4z"/></svg>' ),
             58
         );
     }
@@ -85,17 +85,9 @@ class LoginAura_Admin {
         check_ajax_referer( 'loginaura_nonce', 'nonce' );
         if ( ! current_user_can( 'manage_options' ) ) wp_die( 'Unauthorized', 403 );
 
-        $raw = isset( $_POST['settings'] ) && is_array( $_POST['settings'] )
-    ? wp_unslash( $_POST['settings'] )
-    : [];
+        $raw  = isset( $_POST['settings'] ) ? map_deep( wp_unslash( (array) $_POST['settings'] ), 'sanitize_text_field' ) : [];
+        $data = is_array( $raw ) ? $raw : [];
 
-$data = [];
-
-foreach ( $raw as $key => $value ) {
-    if ( is_string( $value ) || is_numeric( $value ) || is_bool( $value ) ) {
-        $data[ sanitize_key( $key ) ] = $value;
-    }
-}
         // Sanitize
         $clean = $this->sanitize( $data );
 
@@ -119,16 +111,19 @@ foreach ( $raw as $key => $value ) {
                            'bg_image_url','card_border_color','input_border_color','button_label',
                            'badge_text','generic_error_message',
                            'redirect_after_login','redirect_admin_role','redirect_editor_role',
-                           'redirect_author_role','redirect_subscriber_role','redirect_after_logout' ];
+                           'redirect_author_role','redirect_subscriber_role','redirect_after_logout',
+                           'magic_link_label' ];
         $color_keys    = [ 'bg_color','bg_gradient_from','bg_gradient_to','card_bg_color',
                            'accent_color','button_text_color','label_color','input_bg_color',
                            'input_text_color','link_color','link_hover_color' ];
         $int_keys      = [ 'logo_width','logo_height','card_border_radius','card_width',
-                           'button_radius','bg_gradient_angle' ];
+                           'button_radius','bg_gradient_angle',
+                           'rate_limit_attempts','rate_limit_window','rate_limit_lockout' ];
         $bool_keys     = [ 'card_shadow','show_shimmer_line','show_grid','show_glow','show_badge',
                            'show_lost_password','show_back_to_site','show_remember_me',
                            'show_register_link','hide_login_errors','remove_on_uninstall',
-                           'loginaura_badge','hide_wp_logo' ];
+                           'loginaura_badge','hide_wp_logo',
+                           'magic_link_enabled','rate_limit_enabled','rate_limit_alert_email' ];
 
         foreach ( $text_keys  as $k ) $clean[$k] = sanitize_text_field( $data[$k] ?? $defaults[$k] );
         foreach ( $color_keys as $k ) $clean[$k] = sanitize_hex_color( $data[$k] ?? $defaults[$k] ) ?: $defaults[$k];

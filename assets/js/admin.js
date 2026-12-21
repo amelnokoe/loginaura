@@ -5,10 +5,15 @@
     // ── Tabs ──
     $('.lc-tab').on('click', function () {
         var tab = $(this).data('tab');
+        // Deactivate all tabs
         $('.lc-tab').removeClass('active');
         $(this).addClass('active');
-        $('.lc-panel').removeClass('active');
-        $('#lc-tab-' + tab).addClass('active');
+        // Hide all free panels (both class and inline style - pro JS uses display:none)
+        $('.lc-panel').removeClass('active').css('display', '');
+        // Hide all pro panels if present
+        $('.lc-panel-pro').removeClass('active').css('display', 'none');
+        // Show target panel
+        $('#lc-tab-' + tab).addClass('active').css('display', 'block');
     });
 
     // ── Color pickers ──

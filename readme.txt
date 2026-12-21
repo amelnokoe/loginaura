@@ -1,69 +1,74 @@
 === LoginAura ===
-Contributors: amel65, kelvinnokoe
-Tags: login, custom login, login page, branding, wp-login, customization
+Contributors: amel65, kelvinnokoe,veyronholdings
+Tags: login, magic link, passwordless, social login, security, brute force, custom login, login page, branding
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Customize your WordPress login page with beautiful themes, logo upload, custom colors, and redirects. No code needed.
+All-in-one WordPress login plugin. Magic link login, brute-force protection, social login, analytics, and beautiful login page design. No code needed.
 
 == Description ==
 
-LoginAura turns the default WordPress login page into a beautiful, branded experience that matches your site in minutes, with zero code.
+LoginAura is an all-in-one WordPress login solution that combines passwordless access, smart security, and deep design control — all in one powerful plugin.
 
-Whether you're an agency building client sites, a SaaS founder, or a blogger who wants a consistent login experience LoginAura helps you customize it easily.
+Replace outdated login systems with a faster, smarter, and more secure experience for your users. Whether you're running an eCommerce store, SaaS platform, membership site, or agency building client sites — LoginAura helps you reduce friction, improve security, and look great doing it.
+
+**LoginAura lets your users log in without a password, and protects your site from brute force attacks.**
 
 == Features ==
 
-= Themes =
-* Dark — Modern dark UI with accent glow
-* Light — Clean professional white design
-* Minimal — Simple and distraction-free
-* Custom — Full control over colors
+= 🚀 Modern Authentication =
+* Magic link login (passwordless) — users log in with a secure one-time email link
+* Traditional login fallback — always available alongside magic link
+* Seamless user experience across all devices
 
-= Branding =
-* Upload custom logo
-* Adjust logo size and position
-* Custom login title and tab text
+= 🛡️ Smart Security =
+* Login attempt limiter — block IPs automatically after too many failed attempts
+* Configurable lockout duration and attempt windows
+* Admin email alerts on IP lockout
 
-= Background Options =
-* Solid colors
-* Gradients
-* Background images
-* Subtle overlay effects
-
-= Login Form =
-* Customize input fields
-* Button styling
-* Show/hide login elements (remember me, links, etc.)
-* Custom footer text
-
-= Redirects =
-* Login redirect (global or per role)
-* Logout redirect URL
-
-= Customization =
+= 🎨 Design & Branding =
+* Pre-built modern login themes (Dark, Light, Minimal, Custom)
+* Custom logo upload with size controls
+* Background options: solid color, gradient, image
+* Grid overlay, glow effects, shimmer line
+* Full color control — buttons, inputs, links, labels
 * Live preview via WordPress Customizer
 * Custom CSS support
 
+= ⚙️ Flexible Controls =
+* Custom login URL (hide wp-login.php)
+* Redirect users after login/logout
+* Role-based redirects
+* Show/hide login form elements
+* Custom footer text on login page
+* Powered by LoginAura badge (optional)
+
+= 🔗 Learn more =
+https://afficashpay.com/loginaura
+
 == Pro Version ==
 
-Unlock advanced features:
+Unlock advanced capabilities with LoginAura Pro:
 
-* Premium themes and animations
-* Background video support
-* Two-column login layouts
-* Analytics dashboard
-* Security enhancements (rate limiting, IP blocklist)
-* White-label mode
-* WooCommerce login styling
-* Advanced role controls
-* Import/Export settings
+* 🎨 Premium themes and animated backgrounds
+* 📐 Two-column login layouts
+* 📊 Full analytics dashboard — login trends, device tracking, failed attempt reports
+* 🔵 Google social login
+* 🔒 Advanced security — IP blocklist, suspicious login detection
+* 🏷️ White-label mode — hide all LoginAura branding
+* 🛒 WooCommerce optimization — auto-login, checkout improvements
+* 📝 Custom registration fields
+* 🔗 Custom login URL
+* ↪️ Advanced role-based redirects
+* 📦 Import/Export settings
+* 🔧 Maintenance mode with 5 category templates
+* ⚡ Priority support
 
-Learn more at: https://afficashpay.com/loginaura
+**$29/year** — Learn more at: https://pro.afficashpay.com
 
 == Compatibility ==
 
@@ -101,11 +106,14 @@ No, settings are preserved on deactivation.
 
 == Changelog ==
 
-= 1.1.1 =
-- Fixed fatal error caused by missing language file
-- Improved plugin stability during activation
-- Cleaned up file loading logic
-- Minor internal code improvements
+= 1.2.0 =
+* Added Magic Link Login — passwordless one-time email login link
+* Added Login Attempt Limiter — brute-force protection with IP blocking and admin alerts
+* Added "Brand" theme preset that auto-matches site accent color
+* Improved mobile responsiveness on login page designer
+* Smarter Pro upgrade prompts throughout settings
+* Fixed: contributors updated (ksnstudio, veyronholdings)
+* Fixed: plugin folder structure for WordPress.org compliance
 
 = 1.1.0 =
 * New brand colours — Notion SaaS style admin UI

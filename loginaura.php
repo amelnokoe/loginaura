@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       LoginAura
  * Plugin URI:        https://afficashpay.com/loginaura
- * Description:       Transform your WordPress login page into a stunning branded experience. Beautiful themes, logo upload, custom colors, redirects and more — no code needed.
- * Version:           1.1.1
+ * Description:       All-in-one WordPress login plugin. Magic link login, brute-force protection, social login, analytics, and beautiful login page design. No code needed.
+ * Version:           1.2.0
  * Requires at least: 5.9
  * Requires PHP:      7.4
  * Author:            Amel Nokoe, Kelvin Nokoe
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // ─────────────────────────────────────────
 // Constants
 // ─────────────────────────────────────────
-define( 'LOGINAURA_VERSION',   '1.1.1' );
+define( 'LOGINAURA_VERSION',   '1.2.0' );
 define( 'LOGINAURA_FILE',      __FILE__ );
 define( 'LOGINAURA_DIR',       plugin_dir_path( __FILE__ ) );
 define( 'LOGINAURA_URL',       plugin_dir_url( __FILE__ ) );
@@ -38,11 +38,9 @@ require_once LOGINAURA_DIR . 'includes/class-loginaura-login.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-redirects.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-customizer.php';
 require_once LOGINAURA_DIR . 'admin/class-loginaura-admin.php';
-$file = LOGINAURA_DIR . 'languages/loginaura-lang.php';
-
-if ( file_exists($file) ) {
-    require_once $file;
-}
+require_once LOGINAURA_DIR . 'languages/loginaura-lang.php';
+require_once LOGINAURA_DIR . 'includes/class-loginaura-magic-link.php';
+require_once LOGINAURA_DIR . 'includes/class-loginaura-rate-limit.php';
 
 // ─────────────────────────────────────────
 // Initialize Plugin
@@ -59,6 +57,10 @@ function loginaura_init() {
     if ( is_admin() ) {
         LoginAura_Admin::instance();
     }
+
+    // v1.2 features
+    LoginAura_Magic_Link::instance();
+    LoginAura_Rate_Limit::instance();
 }
 add_action( 'plugins_loaded', 'loginaura_init' );
 

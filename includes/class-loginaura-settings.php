@@ -99,6 +99,17 @@ class LoginAura_Settings {
             // Misc
             'remove_on_uninstall'    => false,
             'loginaura_badge'       => true,          // show "Powered by LoginAura" footer link
+
+            // ── v1.2: Magic Link ──
+            'magic_link_enabled'     => false,
+            'magic_link_label'       => '✉️ Email me a login link',
+
+            // ── v1.2: Rate Limiting ──
+            'rate_limit_enabled'     => false,
+            'rate_limit_attempts'    => 5,            // max attempts before lockout
+            'rate_limit_window'      => 15,           // minutes to track attempts
+            'rate_limit_lockout'     => 30,           // minutes to lock the IP
+            'rate_limit_alert_email' => false,        // email admin on lockout
         ];
     }
 

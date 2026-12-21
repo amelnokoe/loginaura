@@ -37,6 +37,8 @@
         <button class="lc-tab" data-tab="redirects">↪️ Redirects</button>
         <button class="lc-tab" data-tab="css">💻 Custom CSS</button>
         <button class="lc-tab" data-tab="advanced">🔧 Advanced</button>
+        <button class="lc-tab" data-tab="magic-link">✉️ Magic Link</button>
+        <button class="lc-tab" data-tab="security">🛡️ Security</button>
     </div>
 
     <form id="lc-form">
@@ -361,21 +363,23 @@ body.login { }
         </div>
         <div class="lc-section lc-pro-cta-box">
             <h3>🚀 Upgrade to LoginAura Pro</h3>
-            <p>Unlock premium themes, animations, Google login, magic links, maintenance mode &amp; more.</p>
+            <p>Unlock premium themes, animations, Google social login, full analytics, WooCommerce integration, maintenance mode &amp; more.</p>
             <div class="lc-pro-price">$29 <span>one-time</span></div>
             <div class="lc-license-format">License format: LAUR-XXXX-XXXX-XXXX-XXXX</div>
             <div class="lc-pro-grid">
                 <?php
                 $loginaura_pro_features = [
-                    '🎨 20+ premium themes',
-                    '🎬 Animated backgrounds',
-                    '📱 Two-column layout',
-                    '📊 Login analytics',
+                    '🎨 Premium themes & animations',
+                    '📐 Two-column login layout',
+                    '📊 Full login analytics',
                     '🔒 Maintenance mode',
-                    '🏷️ White label',
+                    '🏷️ White label mode',
                     '🔵 Google social login',
-                    '✉️ Magic link login',
                     '🔗 Custom login URL',
+                    '📝 Custom registration fields',
+                    '🛒 WooCommerce integration',
+                    '↪️ Advanced role redirects',
+                    '📦 Import / export settings',
                     '⚡ Priority support',
                 ];
                 foreach ( $loginaura_pro_features as $loginaura_pro_feature ) : ?>
@@ -383,6 +387,55 @@ body.login { }
                 <?php endforeach; ?>
             </div>
             <a href="https://pro.afficashpay.com/" target="_blank" class="lc-btn lc-btn-pro">⭐ Get LoginAura Pro — $29 one-time</a>
+        </div>
+    </div>
+
+
+    <!-- ── TAB: Magic Link ── -->
+    <div class="lc-panel" id="lc-tab-magic-link">
+        <div class="lc-section">
+            <h2 class="lc-section-title">✉️ Magic Link Login</h2>
+            <p class="lc-section-desc">Let users log in with a secure one-time email link — no password needed. The link expires in 10 minutes and works alongside the regular login form.</p>
+            <div class="lc-toggles">
+                <?php $this->toggle( 'magic_link_enabled', 'Enable Magic Link Login', 'Adds an email login button below the regular login form', $s ); ?>
+            </div>
+            <div class="lc-field">
+                <label>Button Label</label>
+                <input type="text" name="magic_link_label" value="<?php echo esc_attr( $s['magic_link_label'] ); ?>" placeholder="✉️ Email me a login link">
+                <span class="lc-hint">The text shown on the magic link button on your login page.</span>
+            </div>
+            <div class="lc-notice" style="background:rgba(245,184,46,0.07);border:1px solid rgba(245,184,46,0.2);color:#F5B82E;padding:12px 16px;border-radius:8px;font-size:0.82rem;margin-top:8px;">
+                ℹ️ Magic links are sent via WordPress's built-in mail system. Make sure your site has proper email/SMTP configured for reliable delivery.
+            </div>
+        </div>
+    </div>
+
+    <!-- ── TAB: Security ── -->
+    <div class="lc-panel" id="lc-tab-security">
+        <div class="lc-section">
+            <h2 class="lc-section-title">🛡️ Login Attempt Limiter</h2>
+            <p class="lc-section-desc">Protect your site from brute-force attacks. Block IPs automatically after too many failed login attempts.</p>
+            <div class="lc-toggles">
+                <?php $this->toggle( 'rate_limit_enabled', 'Enable Brute-Force Protection', 'Block IPs after too many failed login attempts', $s ); ?>
+                <?php $this->toggle( 'rate_limit_alert_email', 'Email admin on lockout', 'Send the site admin an email when an IP gets blocked', $s ); ?>
+            </div>
+            <div class="lc-row">
+                <div class="lc-field">
+                    <label>Max Attempts Before Lockout</label>
+                    <input type="number" name="rate_limit_attempts" value="<?php echo absint( $s['rate_limit_attempts'] ); ?>" min="2" max="20">
+                    <span class="lc-hint">Recommended: 5 attempts</span>
+                </div>
+                <div class="lc-field">
+                    <label>Attempt Window (minutes)</label>
+                    <input type="number" name="rate_limit_window" value="<?php echo absint( $s['rate_limit_window'] ); ?>" min="5" max="60">
+                    <span class="lc-hint">Track attempts within this time window</span>
+                </div>
+                <div class="lc-field">
+                    <label>Lockout Duration (minutes)</label>
+                    <input type="number" name="rate_limit_lockout" value="<?php echo absint( $s['rate_limit_lockout'] ); ?>" min="5" max="1440">
+                    <span class="lc-hint">How long to block the IP (recommended: 30 min)</span>
+                </div>
+            </div>
         </div>
     </div>
 
