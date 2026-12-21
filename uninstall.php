@@ -18,6 +18,8 @@ function loginaura_uninstall_site() {
     }
     delete_option( 'loginaura_settings' );
     delete_option( 'loginaura_db_version' );
+    delete_option( 'loginaura_onboarding' );
+    delete_option( 'loginaura_guide_redirect' );
     delete_metadata( 'user', 0, 'loginaura_magic_token', '', true );
     delete_metadata( 'user', 0, 'loginaura_magic_expiry', '', true );
 }

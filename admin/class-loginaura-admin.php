@@ -24,6 +24,8 @@ class LoginAura_Admin {
         add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
         add_action( 'wp_ajax_loginaura_save',  [ $this, 'ajax_save' ] );
         add_action( 'wp_ajax_loginaura_reset', [ $this, 'ajax_reset' ] );
+        add_action( 'wp_ajax_loginaura_guide', [ $this, 'ajax_guide' ] );
+        add_action( 'admin_init',            [ $this, 'maybe_open_guide' ] );
         add_filter( 'plugin_action_links_' . plugin_basename( LOGINAURA_FILE ), [ $this, 'plugin_links' ] );
         add_filter( 'admin_body_class',      [ $this, 'admin_body_class' ] );
     }
@@ -58,8 +60,16 @@ class LoginAura_Admin {
         wp_enqueue_style( 'loginaura-admin', LOGINAURA_URL . 'assets/css/admin.css', [], LOGINAURA_VERSION );
         wp_enqueue_style( 'wp-color-picker' );
         wp_enqueue_media();
-        wp_enqueue_script( 'loginaura-admin', LOGINAURA_URL . 'assets/js/admin.js', [ 'jquery', 'wp-color-picker' ], LOGINAURA_VERSION, true );
-        wp_localize_script( 'loginaura-admin', 'LoginAura', [
+        $guide  = self::is_guide();
+        $handle = $guide ? 'loginaura-guide' : 'loginaura-admin';
+        wp_enqueue_script( $handle, LOGINAURA_URL . 'assets/js/' . ( $guide ? 'onboarding.js' : 'admin.js' ), [ 'jquery', 'wp-color-picker' ], LOGINAURA_VERSION, true );
+        wp_localize_script( $handle, 'LoginAura', [
+            'settings_url' => admin_url( 'admin.php?page=' . LOGINAURA_SLUG ),
+            'login_url'    => wp_login_url(),
+            'step_of'      => __( 'Step %1$d of %2$d', 'loginaura' ),
+            'next'         => __( 'Continue', 'loginaura' ),
+            'finish'       => __( 'Finish', 'loginaura' ),
+            'default_tagline' => __( 'Sign in to your account', 'loginaura' ),
             'nonce'      => wp_create_nonce( 'loginaura_nonce' ),
             'ajaxurl'    => admin_url( 'admin-ajax.php' ),
             'presets'    => LoginAura_Settings::offered_presets(),
@@ -71,6 +81,64 @@ class LoginAura_Admin {
             'pick_image' => __( 'Choose an image', 'loginaura' ),
             'use_image'  => __( 'Use this image', 'loginaura' ),
         ] );
+    }
+
+    // ── Setup guide ──
+    public static function is_guide(): bool {
+        return isset( $_GET['guide'] ) && current_user_can( 'manage_options' ); // phpcs:ignore WordPress.Security.NonceVerification -- only chooses which screen to draw.
+    }
+
+    public static function guide_url(): string {
+        return admin_url( 'admin.php?page=' . LOGINAURA_SLUG . '&guide=1' );
+    }
+
+    /** After a fresh activation, open the guide once. Never on upgrades, bulk or network activation, or while saving. */
+    public function maybe_open_guide(): void {
+        if ( ! get_option( 'loginaura_guide_redirect' ) ) {
+            return;
+        }
+        delete_option( 'loginaura_guide_redirect' );
+        if ( wp_doing_ajax() || is_network_admin() || isset( $_GET['activate-multi'] ) || ! current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+            return;
+        }
+        wp_safe_redirect( self::guide_url() );
+        exit;
+    }
+
+    /** Save the guide's answers ('save'), or note that it was skipped ('skip'). */
+    public function ajax_guide(): void {
+        check_ajax_referer( 'loginaura_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( [ 'message' => __( 'You do not have permission to do that.', 'loginaura' ) ], 403 );
+        }
+        $mode = isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : 'save';
+        if ( 'skip' === $mode ) {
+            if ( 'pending' === get_option( LoginAura_Settings::ONBOARD_OPTION ) ) {
+                update_option( LoginAura_Settings::ONBOARD_OPTION, 'skipped', false );
+            }
+            wp_send_json_success();
+        }
+
+        $raw = isset( $_POST['answers'] ) && is_array( $_POST['answers'] ) ? wp_unslash( $_POST['answers'] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- cleaned by sanitize() below.
+        $in  = [];
+        foreach ( $raw as $key => $value ) {
+            if ( is_scalar( $value ) ) {
+                $in[ sanitize_key( (string) $key ) ] = (string) $value;
+            }
+        }
+        $merged = LoginAura_Settings::apply_guide( loginaura()->all(), $in );
+        $flat   = [];
+        foreach ( $merged as $key => $value ) {
+            if ( is_bool( $value ) ) {
+                $value = $value ? '1' : '0';
+            }
+            if ( is_scalar( $value ) ) {
+                $flat[ $key ] = (string) $value;
+            }
+        }
+        loginaura()->save( self::sanitize( $flat ) );
+        update_option( LoginAura_Settings::ONBOARD_OPTION, 'done', false );
+        wp_send_json_success( [ 'message' => __( 'Your login page is ready.', 'loginaura' ) ] );
     }
 
     // ── Save ──
@@ -188,7 +256,7 @@ class LoginAura_Admin {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
-        require LOGINAURA_DIR . 'templates/admin-page.php';
+        require LOGINAURA_DIR . ( self::is_guide() ? 'templates/onboarding.php' : 'templates/admin-page.php' );
     }
 
     // ── One switch row, used by the template ──

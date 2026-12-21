@@ -93,5 +93,7 @@ register_activation_hook( __FILE__, function () {
     if ( ! get_option( LOGINAURA_SETTINGS ) ) {
         add_option( LOGINAURA_SETTINGS, LoginAura_Settings::defaults() );
         add_option( LoginAura_Settings::DB_OPTION, LoginAura_Settings::DB_VERSION );
+        add_option( LoginAura_Settings::ONBOARD_OPTION, 'pending', '', false );
+        add_option( 'loginaura_guide_redirect', 1, '', false );
     }
 } );

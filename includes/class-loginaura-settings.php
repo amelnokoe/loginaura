@@ -249,6 +249,59 @@ class LoginAura_Settings {
         return $out;
     }
 
+    // ═══════════ Setup guide ═══════════
+
+    public const ONBOARD_OPTION = 'loginaura_onboarding'; // 'pending' | 'done' | 'skipped'
+
+    /** The accent a theme should use for a colour the owner picked: lighter on the dark theme so it stays readable. */
+    public static function accent_for_theme( string $theme, string $hex ): string {
+        $rgb = self::to_rgb( $hex );
+        if ( null === $rgb ) {
+            return $hex;
+        }
+        if ( 'dark' === $theme && self::is_dark( $hex ) ) {
+            $rgb = array_map( static fn( $c ) => (int) round( $c + ( 255 - $c ) * 0.45 ), $rgb );
+        }
+        return sprintf( '#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2] );
+    }
+
+    /**
+     * What the setup guide changes. Takes the current settings and the guide's answers and returns the full new set,
+     * leaving every field the guide does not own as it was. The caller still runs the result through the normal sanitiser.
+     *
+     * @param array<string,mixed> $current Current settings.
+     * @param array<string,mixed> $in      Guide answers: theme, accent_color, logo_url, tagline, hide_login_errors, rate_limit_enabled, magic_link_enabled.
+     * @return array<string,mixed>
+     */
+    public static function apply_guide( array $current, array $in ): array {
+        $theme = isset( $in['theme'] ) ? (string) $in['theme'] : '';
+        $new   = $current;
+        if ( in_array( $theme, [ 'aura', 'dark', 'minimal' ], true ) ) {
+            $new = array_merge( $new, self::theme_preset( $theme ) );
+            $new['theme'] = $theme;
+        } else {
+            $theme = (string) ( $current['theme'] ?? 'aura' );
+        }
+        $accent = isset( $in['accent_color'] ) ? sanitize_hex_color( (string) $in['accent_color'] ) : '';
+        if ( $accent ) {
+            $accent = self::accent_for_theme( $theme, $accent );
+            $new['accent_color']      = $accent;
+            $new['link_color']        = $accent;
+            $new['button_text_color'] = self::is_dark( $accent ) ? '#ffffff' : '#0f172a';
+        }
+        foreach ( [ 'logo_url', 'tagline' ] as $k ) {
+            if ( isset( $in[ $k ] ) ) {
+                $new[ $k ] = (string) $in[ $k ];
+            }
+        }
+        foreach ( [ 'hide_login_errors', 'rate_limit_enabled', 'magic_link_enabled' ] as $k ) {
+            if ( isset( $in[ $k ] ) ) {
+                $new[ $k ] = ! empty( $in[ $k ] ) && '0' !== $in[ $k ];
+            }
+        }
+        return $new;
+    }
+
     // ═══════════ Sanitisers ═══════════
 
     /**

@@ -44,6 +44,9 @@ foreach ( $groups as $group_key => $group ) {
                 <a href="<?php echo esc_url( wp_login_url() ); ?>" target="_blank" rel="noopener" class="lc-btn lc-btn-ghost">
                     <?php $icon( 'eye', 16 ); ?><span><?php esc_html_e( 'View login page', 'loginaura' ); ?></span>
                 </a>
+                <a href="<?php echo esc_url( LoginAura_Admin::guide_url() ); ?>" class="lc-btn lc-btn-ghost">
+                    <?php $icon( 'sliders', 16 ); ?><span><?php esc_html_e( 'Setup guide', 'loginaura' ); ?></span>
+                </a>
                 <a href="<?php echo esc_url( LoginAura_Admin::customizer_url() ); ?>" class="lc-btn lc-btn-ghost">
                     <?php $icon( 'palette', 16 ); ?><span><?php esc_html_e( 'Live preview', 'loginaura' ); ?></span>
                 </a>
@@ -70,6 +73,16 @@ foreach ( $groups as $group_key => $group ) {
     </div>
 
     <main class="lc-main">
+
+    <?php if ( 'pending' === get_option( LoginAura_Settings::ONBOARD_OPTION ) ) : ?>
+        <div class="lc-resume" id="lc-resume">
+            <div class="lc-resume-text">
+                <strong><?php esc_html_e( 'Finish setting up in two minutes', 'loginaura' ); ?></strong>
+                <span><?php esc_html_e( 'The setup guide picks a look, adds your logo and turns on the right protection, with a live preview.', 'loginaura' ); ?></span>
+            </div>
+            <a class="lc-btn lc-btn-primary" href="<?php echo esc_url( LoginAura_Admin::guide_url() ); ?>"><span><?php esc_html_e( 'Open the setup guide', 'loginaura' ); ?></span></a>
+        </div>
+    <?php endif; ?>
 
     <div id="lc-saved-notice" class="lc-notice lc-notice-success" role="status" hidden>
         <?php $icon( 'check-circle', 18 ); ?><span><?php esc_html_e( 'Settings saved.', 'loginaura' ); ?></span>

@@ -8,6 +8,7 @@ define( 'LOGINAURA_SETTINGS', 'loginaura_settings' );
 
 function wp_strip_all_tags( $s ) { return trim( strip_tags( (string) $s ) ); }
 function __( $s ) { return $s; }
+function sanitize_hex_color( $c ) { return preg_match( '/^#[0-9a-fA-F]{6}$/', (string) $c ) ? $c : ''; }
 function home_url() { return 'https://example.test'; }
 function get_bloginfo() { return 'Example'; }
 
@@ -108,6 +109,26 @@ check( 'status: active and usable', LoginAura_Addon_License::map_status( [ 'has_
 check( 'status: active but token not verified', LoginAura_Addon_License::map_status( [ 'has_key' => true, 'status' => 'active' ], false ), 'unknown' );
 check( 'status: expired', LoginAura_Addon_License::map_status( [ 'has_key' => true, 'status' => 'expired' ], true ), 'expired' );
 check( 'status: revoked', LoginAura_Addon_License::map_status( [ 'has_key' => true, 'status' => 'revoked' ], false ), 'inactive' );
+
+// ── setup guide ──
+check( 'accent kept on the light theme', LoginAura_Settings::accent_for_theme( 'aura', '#0f172a' ), '#0f172a' );
+check( 'dark accent lightened on the dark theme', LoginAura_Settings::accent_for_theme( 'dark', '#0f172a' ), '#7b7f8a' );
+check( 'light accent kept on the dark theme', LoginAura_Settings::accent_for_theme( 'dark', '#fbbf24' ), '#fbbf24' );
+$base  = LoginAura_Settings::defaults();
+$base['custom_css'] = 'body{}'; $base['redirect_after_login'] = 'https://example.test/x'; $base['rate_limit_attempts'] = 9;
+$out   = LoginAura_Settings::apply_guide( $base, [ 'theme' => 'dark', 'accent_color' => '#fbbf24', 'tagline' => 'Hi', 'magic_link_enabled' => '1', 'rate_limit_enabled' => '0' ] );
+check( 'guide: theme fills colours', $out['bg_color'], LoginAura_Settings::theme_preset( 'dark' )['bg_color'] );
+check( 'guide: chosen accent', $out['accent_color'], '#fbbf24' );
+check( 'guide: dark accent lightened on dark', LoginAura_Settings::apply_guide( $base, [ 'theme' => 'dark', 'accent_color' => '#e11d48' ] )['accent_color'], '#ef839a' );
+check( 'guide: links follow accent', $out['link_color'], '#fbbf24' );
+check( 'guide: dark accent gets white text', LoginAura_Settings::apply_guide( $base, [ 'theme' => 'aura', 'accent_color' => '#e11d48' ] )['button_text_color'], '#ffffff' );
+check( 'guide: light accent gets dark text', LoginAura_Settings::apply_guide( $base, [ 'accent_color' => '#fbbf24' ] )['button_text_color'], '#0f172a' );
+check( 'guide: tagline', $out['tagline'], 'Hi' );
+check( 'guide: switches on and off', [ $out['magic_link_enabled'], $out['rate_limit_enabled'] ], [ true, false ] );
+check( 'guide: untouched fields stay', [ $out['custom_css'], $out['redirect_after_login'], $out['rate_limit_attempts'] ], [ 'body{}', 'https://example.test/x', 9 ] );
+check( 'guide: bad theme ignored', LoginAura_Settings::apply_guide( $base, [ 'theme' => 'evil' ] )['theme'], $base['theme'] );
+check( 'guide: bad accent ignored', LoginAura_Settings::apply_guide( $base, [ 'accent_color' => 'red;}' ] )['accent_color'], $base['accent_color'] );
+check( 'guide: no answers changes nothing', LoginAura_Settings::apply_guide( $base, [] ), $base );
 
 echo "\n$total checks, $failed failed\n";
 exit( $failed ? 1 : 0 );
