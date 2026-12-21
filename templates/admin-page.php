@@ -9,20 +9,43 @@ defined( 'ABSPATH' ) || exit;
 $s     = loginaura()->all();
 $icon  = [ 'LoginAura_Icons', 'render' ];
 $groups = [
-    'look'     => [ __( 'Appearance', 'loginaura' ), 'palette', [
-        'theme'  => __( 'Theme', 'loginaura' ),
-        'logo'   => __( 'Logo and text', 'loginaura' ),
+    'overview' => [ __( 'Overview', 'loginaura' ), 'layout', [ 'overview' => __( 'Overview', 'loginaura' ) ] ],
+    'design'   => [ __( 'Design', 'loginaura' ), 'palette', [
+        'style'  => __( 'Style', 'loginaura' ),
+        'brand'  => __( 'Brand', 'loginaura' ),
         'colors' => __( 'Colours', 'loginaura' ),
         'css'    => __( 'Custom CSS', 'loginaura' ),
     ] ],
-    'signin'   => [ __( 'Sign-in', 'loginaura' ), 'lock', [
+    'signin'   => [ __( 'Sign-in', 'loginaura' ), 'key', [
         'form'      => __( 'Form', 'loginaura' ),
-        'redirects' => __( 'Redirects', 'loginaura' ),
         'magic'     => __( 'Email link', 'loginaura' ),
-        'security'  => __( 'Security', 'loginaura' ),
+        'redirects' => __( 'After sign-in', 'loginaura' ),
     ] ],
+    'security' => [ __( 'Security', 'loginaura' ), 'shield-check', [ 'security' => __( 'Security', 'loginaura' ) ] ],
     'addons'   => [ __( 'Add-ons', 'loginaura' ), 'puzzle', [ 'addons' => __( 'Add-ons', 'loginaura' ) ] ],
-    'advanced' => [ __( 'Advanced', 'loginaura' ), 'wrench', [ 'advanced' => __( 'Advanced', 'loginaura' ) ] ],
+    'tools'    => [ __( 'Tools', 'loginaura' ), 'wrench', [ 'tools' => __( 'Tools', 'loginaura' ) ] ],
+];
+
+// Plain-language summary for the Overview panel.
+$theme_names = [ 'aura' => __( 'Aura', 'loginaura' ), 'dark' => __( 'Dark', 'loginaura' ), 'minimal' => __( 'Minimal', 'loginaura' ), 'custom' => __( 'Custom', 'loginaura' ) ];
+$on          = static fn( $k ): bool => ! empty( $s[ $k ] );
+$status      = [
+    [ 'icon' => 'palette', 'label' => __( 'Style', 'loginaura' ), 'tone' => 'ok', 'go' => 'style',
+      /* translators: 1: theme name, 2: accent colour code */
+      'value' => sprintf( __( '%1$s theme, accent %2$s', 'loginaura' ), $theme_names[ $s['theme'] ] ?? $theme_names['custom'], strtoupper( (string) $s['accent_color'] ) ) ],
+    [ 'icon' => 'image', 'label' => __( 'Logo', 'loginaura' ), 'tone' => $s['logo_url'] ? 'ok' : 'note', 'go' => 'brand',
+      'value' => $s['logo_url'] ? __( 'Your logo is showing.', 'loginaura' ) : __( 'No logo yet, so the WordPress logo shows.', 'loginaura' ) ],
+    [ 'icon' => 'key', 'label' => __( 'Ways to sign in', 'loginaura' ), 'tone' => 'ok', 'go' => 'magic',
+      'value' => $on( 'magic_link_enabled' ) ? __( 'Password and email link.', 'loginaura' ) : __( 'Password only. The email link is off.', 'loginaura' ) ],
+    [ 'icon' => 'shield-check', 'label' => __( 'Attempt limit', 'loginaura' ), 'tone' => $on( 'rate_limit_enabled' ) ? 'ok' : 'warn', 'go' => 'security',
+      'value' => $on( 'rate_limit_enabled' )
+          /* translators: 1: attempts, 2: minutes counted, 3: minutes paused */
+          ? sprintf( __( '%1$d wrong tries in %2$d minutes pauses an address for %3$d minutes.', 'loginaura' ), (int) $s['rate_limit_attempts'], (int) $s['rate_limit_window'], (int) $s['rate_limit_lockout'] )
+          : __( 'Off. Anyone can keep guessing passwords.', 'loginaura' ) ],
+    [ 'icon' => 'lock', 'label' => __( 'Wrong-details message', 'loginaura' ), 'tone' => $on( 'hide_login_errors' ) ? 'ok' : 'warn', 'go' => 'security',
+      'value' => $on( 'hide_login_errors' ) ? __( 'One general message, so strangers cannot tell which usernames exist.', 'loginaura' ) : __( 'Off. The page says whether the username exists.', 'loginaura' ) ],
+    [ 'icon' => 'corner-up-right', 'label' => __( 'After sign-in', 'loginaura' ), 'tone' => 'ok', 'go' => 'redirects',
+      'value' => $s['redirect_after_login'] ? __( 'Everyone goes to one page you chose.', 'loginaura' ) : __( 'WordPress decides, unless you set a page per role.', 'loginaura' ) ],
 ];
 $group_of = [];
 foreach ( $groups as $group_key => $group ) {
@@ -44,12 +67,6 @@ foreach ( $groups as $group_key => $group ) {
                 <a href="<?php echo esc_url( wp_login_url() ); ?>" target="_blank" rel="noopener" class="lc-btn lc-btn-ghost">
                     <?php $icon( 'eye', 16 ); ?><span><?php esc_html_e( 'View login page', 'loginaura' ); ?></span>
                 </a>
-                <a href="<?php echo esc_url( LoginAura_Admin::guide_url() ); ?>" class="lc-btn lc-btn-ghost">
-                    <?php $icon( 'sliders', 16 ); ?><span><?php esc_html_e( 'Setup guide', 'loginaura' ); ?></span>
-                </a>
-                <a href="<?php echo esc_url( LoginAura_Admin::customizer_url() ); ?>" class="lc-btn lc-btn-ghost">
-                    <?php $icon( 'palette', 16 ); ?><span><?php esc_html_e( 'Live preview', 'loginaura' ); ?></span>
-                </a>
                 <button type="button" id="lc-save" class="lc-btn lc-btn-light">
                     <span class="lc-btn-text"><?php esc_html_e( 'Save changes', 'loginaura' ); ?></span>
                     <span class="lc-btn-loading" hidden><?php esc_html_e( 'Saving…', 'loginaura' ); ?></span>
@@ -62,9 +79,9 @@ foreach ( $groups as $group_key => $group ) {
         <nav class="lc-nav" aria-label="<?php esc_attr_e( 'Login Aura', 'loginaura' ); ?>">
             <ul class="lc-nav-groups">
                 <?php foreach ( $groups as $group_key => $group ) : $first = (string) array_key_first( $group[2] ); ?>
-                    <li><button type="button" class="lc-nav-link<?php echo 'look' === $group_key ? ' is-active' : ''; ?>"
+                    <li><button type="button" class="lc-nav-link<?php echo 'overview' === $group_key ? ' is-active' : ''; ?>"
                         data-group="<?php echo esc_attr( $group_key ); ?>" data-tab="<?php echo esc_attr( $first ); ?>"
-                        aria-current="<?php echo 'look' === $group_key ? 'page' : 'false'; ?>">
+                        aria-current="<?php echo 'overview' === $group_key ? 'page' : 'false'; ?>">
                         <?php $icon( $group[1], 18 ); ?><span><?php echo esc_html( $group[0] ); ?></span>
                     </button></li>
                 <?php endforeach; ?>
@@ -73,6 +90,7 @@ foreach ( $groups as $group_key => $group ) {
     </div>
 
     <main class="lc-main">
+    <div class="lc-layout has-preview" id="lc-layout"><div class="lc-col">
 
     <?php if ( 'pending' === get_option( LoginAura_Settings::ONBOARD_OPTION ) ) : ?>
         <div class="lc-resume" id="lc-resume">
@@ -92,10 +110,10 @@ foreach ( $groups as $group_key => $group ) {
     </div>
 
     <?php foreach ( $groups as $group_key => $group ) : if ( count( $group[2] ) < 2 ) { continue; } ?>
-        <ul class="lc-subnav" data-group="<?php echo esc_attr( $group_key ); ?>"<?php echo 'look' === $group_key ? '' : ' hidden'; ?>>
+        <ul class="lc-subnav" data-group="<?php echo esc_attr( $group_key ); ?>" hidden>
             <?php foreach ( $group[2] as $panel_key => $panel_label ) : ?>
-                <li><button type="button" class="lc-subtab<?php echo 'theme' === $panel_key ? ' active' : ''; ?>" data-tab="<?php echo esc_attr( $panel_key ); ?>"
-                    aria-selected="<?php echo 'theme' === $panel_key ? 'true' : 'false'; ?>"><?php echo esc_html( $panel_label ); ?></button></li>
+                <li><button type="button" class="lc-subtab" data-tab="<?php echo esc_attr( $panel_key ); ?>"
+                    aria-selected="false"><?php echo esc_html( $panel_label ); ?></button></li>
             <?php endforeach; ?>
         </ul>
     <?php endforeach; ?>
@@ -103,7 +121,31 @@ foreach ( $groups as $group_key => $group ) {
     <form id="lc-form">
 
     <!-- Theme -->
-    <section class="lc-panel active" id="lc-tab-theme" data-group="<?php echo esc_attr( $group_of['theme'] ); ?>">
+    <section class="lc-panel active" id="lc-tab-overview" data-group="<?php echo esc_attr( $group_of['overview'] ); ?>">
+        <div class="lc-section lc-overview">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Your login page', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'How it looks and what protects it right now. Use Change to jump to a setting.', 'loginaura' ); ?></p>
+            <ul class="lc-status">
+                <?php foreach ( $status as $row ) : ?>
+                    <li class="lc-status-row is-<?php echo esc_attr( $row['tone'] ); ?>">
+                        <span class="lc-status-icon" aria-hidden="true"><?php $icon( $row['icon'], 18 ); ?></span>
+                        <span class="lc-status-text"><strong><?php echo esc_html( $row['label'] ); ?></strong><span><?php echo esc_html( $row['value'] ); ?></span></span>
+                        <button type="button" class="lc-status-go" data-go="<?php echo esc_attr( $row['go'] ); ?>"><?php esc_html_e( 'Change', 'loginaura' ); ?></button>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Jump to', 'loginaura' ); ?></h2>
+            <div class="lc-guide-actions lc-left">
+                <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( wp_login_url() ); ?>" target="_blank" rel="noopener"><?php $icon( 'eye', 16 ); ?><span><?php esc_html_e( 'View login page', 'loginaura' ); ?></span></a>
+                <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( LoginAura_Admin::customizer_url() ); ?>"><?php $icon( 'palette', 16 ); ?><span><?php esc_html_e( 'Edit in the Customizer', 'loginaura' ); ?></span></a>
+                <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( LoginAura_Admin::guide_url() ); ?>"><?php $icon( 'sliders', 16 ); ?><span><?php esc_html_e( 'Setup guide', 'loginaura' ); ?></span></a>
+            </div>
+        </div>
+    </section>
+
+    <section class="lc-panel" id="lc-tab-style" data-group="<?php echo esc_attr( $group_of['style'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Choose a theme', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'A theme fills in the colours for you. Change anything afterwards in the other tabs.', 'loginaura' ); ?></p>
@@ -127,7 +169,6 @@ foreach ( $groups as $group_key => $group ) {
                 <?php endforeach; ?>
             </div>
         </div>
-
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Extras', 'loginaura' ); ?></h2>
             <div class="lc-toggles">
@@ -141,10 +182,21 @@ foreach ( $groups as $group_key => $group ) {
                 <input type="text" id="lc-badge-text" name="badge_text" value="<?php echo esc_attr( $s['badge_text'] ); ?>" placeholder="<?php esc_attr_e( 'Staff sign-in', 'loginaura' ); ?>">
             </div>
         </div>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Shape and size', 'loginaura' ); ?></h2>
+            <div class="lc-row">
+                <div class="lc-field"><label for="lc-card-w"><?php esc_html_e( 'Card width (px)', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-card-w" name="card_width" value="<?php echo absint( $s['card_width'] ); ?>" min="280" max="600"></div>
+                <div class="lc-field"><label for="lc-card-r"><?php esc_html_e( 'Card corner radius (px)', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-card-r" name="card_border_radius" value="<?php echo absint( $s['card_border_radius'] ); ?>" min="0" max="40"></div>
+                <div class="lc-field"><label for="lc-btn-r"><?php esc_html_e( 'Button corner radius (px)', 'loginaura' ); ?></label>
+                    <input type="number" id="lc-btn-r" name="button_radius" value="<?php echo absint( $s['button_radius'] ); ?>" min="0" max="50"></div>
+            </div>
+            <div class="lc-toggles"><?php $this->toggle( 'card_shadow', __( 'Soft shadow under the card', 'loginaura' ), '', $s ); ?></div>
+        </div>
     </section>
 
-    <!-- Logo and text -->
-    <section class="lc-panel" id="lc-tab-logo" data-group="<?php echo esc_attr( $group_of['logo'] ); ?>" hidden>
+    <section class="lc-panel" id="lc-tab-brand" data-group="<?php echo esc_attr( $group_of['brand'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Logo', 'loginaura' ); ?></h2>
             <div class="lc-logo-upload-area">
@@ -182,9 +234,16 @@ foreach ( $groups as $group_key => $group ) {
                     <input type="text" id="lc-logo-alt" name="logo_link_title" value="<?php echo esc_attr( $s['logo_link_title'] ); ?>"></div>
             </div>
         </div>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Footer', 'loginaura' ); ?></h2>
+            <div class="lc-field"><label for="lc-footer-text"><?php esc_html_e( 'Footer text (basic HTML allowed)', 'loginaura' ); ?></label>
+                <textarea id="lc-footer-text" name="custom_footer_text" rows="3"><?php echo esc_textarea( $s['custom_footer_text'] ); ?></textarea></div>
+            <div class="lc-toggles">
+                <?php $this->toggle( 'loginaura_badge', __( 'Show a “Login page by Login Aura” link', 'loginaura' ), __( 'Off by default. Switch it on if you would like to say thanks.', 'loginaura' ), $s ); ?>
+            </div>
+        </div>
     </section>
 
-    <!-- Colours -->
     <section class="lc-panel" id="lc-tab-colors" data-group="<?php echo esc_attr( $group_of['colors'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Background', 'loginaura' ); ?></h2>
@@ -216,25 +275,16 @@ foreach ( $groups as $group_key => $group ) {
                     </div></div>
             </div>
         </div>
-
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Card', 'loginaura' ); ?></h2>
             <div class="lc-row">
                 <div class="lc-field"><label><?php esc_html_e( 'Card colour', 'loginaura' ); ?></label>
                     <input type="text" name="card_bg_color" value="<?php echo esc_attr( $s['card_bg_color'] ); ?>" class="lc-color-picker"></div>
-                <div class="lc-field"><label for="lc-card-w"><?php esc_html_e( 'Width (px)', 'loginaura' ); ?></label>
-                    <input type="number" id="lc-card-w" name="card_width" value="<?php echo absint( $s['card_width'] ); ?>" min="280" max="600"></div>
-                <div class="lc-field"><label for="lc-card-r"><?php esc_html_e( 'Corner radius (px)', 'loginaura' ); ?></label>
-                    <input type="number" id="lc-card-r" name="card_border_radius" value="<?php echo absint( $s['card_border_radius'] ); ?>" min="0" max="40"></div>
-            </div>
-            <div class="lc-row">
                 <div class="lc-field"><label for="lc-card-border"><?php esc_html_e( 'Border colour', 'loginaura' ); ?></label>
                     <input type="text" id="lc-card-border" name="card_border_color" value="<?php echo esc_attr( $s['card_border_color'] ); ?>" placeholder="#e2e8f0">
                     <span class="lc-hint"><?php esc_html_e( 'A hex code, rgb() or rgba() value, or “transparent”.', 'loginaura' ); ?></span></div>
             </div>
-            <div class="lc-toggles"><?php $this->toggle( 'card_shadow', __( 'Soft shadow under the card', 'loginaura' ), '', $s ); ?></div>
         </div>
-
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Accent and button', 'loginaura' ); ?></h2>
             <div class="lc-row">
@@ -242,13 +292,8 @@ foreach ( $groups as $group_key => $group ) {
                     <input type="text" name="accent_color" value="<?php echo esc_attr( $s['accent_color'] ); ?>" class="lc-color-picker"></div>
                 <div class="lc-field"><label><?php esc_html_e( 'Button text colour', 'loginaura' ); ?></label>
                     <input type="text" name="button_text_color" value="<?php echo esc_attr( $s['button_text_color'] ); ?>" class="lc-color-picker"></div>
-                <div class="lc-field"><label for="lc-btn-r"><?php esc_html_e( 'Button corner radius (px)', 'loginaura' ); ?></label>
-                    <input type="number" id="lc-btn-r" name="button_radius" value="<?php echo absint( $s['button_radius'] ); ?>" min="0" max="50"></div>
             </div>
-            <div class="lc-field"><label for="lc-btn-label"><?php esc_html_e( 'Button wording', 'loginaura' ); ?></label>
-                <input type="text" id="lc-btn-label" name="button_label" value="<?php echo esc_attr( $s['button_label'] ); ?>" placeholder="<?php esc_attr_e( 'Leave blank for the WordPress wording', 'loginaura' ); ?>"></div>
         </div>
-
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Fields and links', 'loginaura' ); ?></h2>
             <div class="lc-row">
@@ -270,7 +315,15 @@ foreach ( $groups as $group_key => $group ) {
         </div>
     </section>
 
-    <!-- Form -->
+    <section class="lc-panel" id="lc-tab-css" data-group="<?php echo esc_attr( $group_of['css'] ); ?>" hidden>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Custom CSS', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'Added after Login Aura’s own styles, on the login page only, so your rules win.', 'loginaura' ); ?></p>
+            <div class="lc-field"><label class="screen-reader-text" for="lc-custom-css"><?php esc_html_e( 'Custom CSS', 'loginaura' ); ?></label>
+                <textarea name="custom_css" id="lc-custom-css" rows="14" spellcheck="false" placeholder="/* body.login { } */"><?php echo esc_textarea( $s['custom_css'] ); ?></textarea></div>
+        </div>
+    </section>
+
     <section class="lc-panel" id="lc-tab-form" data-group="<?php echo esc_attr( $group_of['form'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'What the form shows', 'loginaura' ); ?></h2>
@@ -283,26 +336,23 @@ foreach ( $groups as $group_key => $group ) {
             </div>
         </div>
         <div class="lc-section">
-            <h2 class="lc-section-title"><?php esc_html_e( 'Error messages', 'loginaura' ); ?></h2>
-            <div class="lc-toggles">
-                <?php $this->toggle( 'hide_login_errors', __( 'Use one general message for wrong details', 'loginaura' ), __( 'Stops the page saying whether the username or the password was wrong, and whether an account exists.', 'loginaura' ), $s ); ?>
-            </div>
-            <div class="lc-field" id="lc-error-msg-wrap"<?php echo empty( $s['hide_login_errors'] ) ? ' hidden' : ''; ?>>
-                <label for="lc-generic-error"><?php esc_html_e( 'Message', 'loginaura' ); ?></label>
-                <input type="text" id="lc-generic-error" name="generic_error_message" value="<?php echo esc_attr( $s['generic_error_message'] ); ?>">
-            </div>
-        </div>
-        <div class="lc-section">
-            <h2 class="lc-section-title"><?php esc_html_e( 'Footer', 'loginaura' ); ?></h2>
-            <div class="lc-field"><label for="lc-footer-text"><?php esc_html_e( 'Footer text (basic HTML allowed)', 'loginaura' ); ?></label>
-                <textarea id="lc-footer-text" name="custom_footer_text" rows="3"><?php echo esc_textarea( $s['custom_footer_text'] ); ?></textarea></div>
-            <div class="lc-toggles">
-                <?php $this->toggle( 'loginaura_badge', __( 'Show a “Login page by Login Aura” link', 'loginaura' ), __( 'Off by default. Switch it on if you would like to say thanks.', 'loginaura' ), $s ); ?>
-            </div>
+            <h2 class="lc-section-title"><?php esc_html_e( 'Button wording', 'loginaura' ); ?></h2>
+            <div class="lc-field"><label for="lc-btn-label"><?php esc_html_e( 'Sign-in button says', 'loginaura' ); ?></label>
+                <input type="text" id="lc-btn-label" name="button_label" value="<?php echo esc_attr( $s['button_label'] ); ?>" placeholder="<?php esc_attr_e( 'Leave blank for the WordPress wording', 'loginaura' ); ?>"></div>
         </div>
     </section>
 
-    <!-- Redirects -->
+    <section class="lc-panel" id="lc-tab-magic" data-group="<?php echo esc_attr( $group_of['magic'] ); ?>" hidden>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Sign in with an email link', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'People can ask for a one-time link instead of typing a password. The link works once and expires after 10 minutes. The page gives the same answer whether or not the address has an account, and requests are limited so the form cannot be used to flood an inbox.', 'loginaura' ); ?></p>
+            <div class="lc-toggles"><?php $this->toggle( 'magic_link_enabled', __( 'Turn on sign-in by email link', 'loginaura' ), __( 'Adds a button under the login form.', 'loginaura' ), $s ); ?></div>
+            <div class="lc-field"><label for="lc-magic-label"><?php esc_html_e( 'Button wording', 'loginaura' ); ?></label>
+                <input type="text" id="lc-magic-label" name="magic_link_label" value="<?php echo esc_attr( $s['magic_link_label'] ); ?>" placeholder="<?php esc_attr_e( 'Email me a login link', 'loginaura' ); ?>"></div>
+            <div class="lc-notice lc-notice-info"><?php $icon( 'info', 18 ); ?><span><?php esc_html_e( 'Links are sent with WordPress’s own mail. If your site does not deliver email reliably, set up SMTP first. A link signs in without a password, so a two-step sign-in plugin will not ask for its code.', 'loginaura' ); ?></span></div>
+        </div>
+    </section>
+
     <section class="lc-panel" id="lc-tab-redirects" data-group="<?php echo esc_attr( $group_of['redirects'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'After login', 'loginaura' ); ?></h2>
@@ -326,21 +376,19 @@ foreach ( $groups as $group_key => $group ) {
             <p class="lc-hint"><?php esc_html_e( 'WordPress only follows redirects to this site unless another address is allowed with the allowed_redirect_hosts filter.', 'loginaura' ); ?></p>
         </div>
     </section>
-
-    <!-- Email link -->
-    <section class="lc-panel" id="lc-tab-magic" data-group="<?php echo esc_attr( $group_of['magic'] ); ?>" hidden>
-        <div class="lc-section">
-            <h2 class="lc-section-title"><?php esc_html_e( 'Sign in with an email link', 'loginaura' ); ?></h2>
-            <p class="lc-section-desc"><?php esc_html_e( 'People can ask for a one-time link instead of typing a password. The link works once and expires after 10 minutes. The page gives the same answer whether or not the address has an account, and requests are limited so the form cannot be used to flood an inbox.', 'loginaura' ); ?></p>
-            <div class="lc-toggles"><?php $this->toggle( 'magic_link_enabled', __( 'Turn on sign-in by email link', 'loginaura' ), __( 'Adds a button under the login form.', 'loginaura' ), $s ); ?></div>
-            <div class="lc-field"><label for="lc-magic-label"><?php esc_html_e( 'Button wording', 'loginaura' ); ?></label>
-                <input type="text" id="lc-magic-label" name="magic_link_label" value="<?php echo esc_attr( $s['magic_link_label'] ); ?>" placeholder="<?php esc_attr_e( 'Email me a login link', 'loginaura' ); ?>"></div>
-            <div class="lc-notice lc-notice-info"><?php $icon( 'info', 18 ); ?><span><?php esc_html_e( 'Links are sent with WordPress’s own mail. If your site does not deliver email reliably, set up SMTP first. A link signs in without a password, so a two-step sign-in plugin will not ask for its code.', 'loginaura' ); ?></span></div>
-        </div>
     </section>
 
-    <!-- Security -->
     <section class="lc-panel" id="lc-tab-security" data-group="<?php echo esc_attr( $group_of['security'] ); ?>" hidden>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Wrong details', 'loginaura' ); ?></h2>
+            <div class="lc-toggles">
+                <?php $this->toggle( 'hide_login_errors', __( 'Use one general message for wrong details', 'loginaura' ), __( 'Stops the page saying whether the username or the password was wrong, and whether an account exists.', 'loginaura' ), $s ); ?>
+            </div>
+            <div class="lc-field" id="lc-error-msg-wrap"<?php echo empty( $s['hide_login_errors'] ) ? ' hidden' : ''; ?>>
+                <label for="lc-generic-error"><?php esc_html_e( 'Message', 'loginaura' ); ?></label>
+                <input type="text" id="lc-generic-error" name="generic_error_message" value="<?php echo esc_attr( $s['generic_error_message'] ); ?>">
+            </div>
+        </div>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Limit failed sign-ins', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'After too many wrong attempts from one address, sign-in from that address is paused for a while.', 'loginaura' ); ?></p>
@@ -357,6 +405,10 @@ foreach ( $groups as $group_key => $group ) {
                 <div class="lc-field"><label for="lc-rl-lock"><?php esc_html_e( 'Paused for (minutes)', 'loginaura' ); ?></label>
                     <input type="number" id="lc-rl-lock" name="rate_limit_lockout" value="<?php echo absint( $s['rate_limit_lockout'] ); ?>" min="5" max="1440"></div>
             </div>
+        </div>
+        <div class="lc-section">
+            <details class="lc-details"<?php echo ! empty( $s['trusted_proxy_header'] ) ? ' open' : ''; ?>>
+                <summary><?php esc_html_e( 'Behind a proxy or CDN?', 'loginaura' ); ?></summary>
             <div class="lc-field"><label for="lc-proxy"><?php esc_html_e( 'Visitor address comes from', 'loginaura' ); ?></label>
                 <select id="lc-proxy" name="trusted_proxy_header">
                     <option value=""><?php esc_html_e( 'The connection itself (right for most sites)', 'loginaura' ); ?></option>
@@ -365,20 +417,10 @@ foreach ( $groups as $group_key => $group ) {
                     <?php endforeach; ?>
                 </select>
                 <span class="lc-hint"><?php esc_html_e( 'Choose a header only if your site sits behind a proxy or CDN that sets it. Anyone can send these headers themselves, so never choose one your host does not set.', 'loginaura' ); ?></span></div>
+            </details>
         </div>
     </section>
 
-    <!-- Custom CSS -->
-    <section class="lc-panel" id="lc-tab-css" data-group="<?php echo esc_attr( $group_of['css'] ); ?>" hidden>
-        <div class="lc-section">
-            <h2 class="lc-section-title"><?php esc_html_e( 'Custom CSS', 'loginaura' ); ?></h2>
-            <p class="lc-section-desc"><?php esc_html_e( 'Added after Login Aura’s own styles, on the login page only, so your rules win.', 'loginaura' ); ?></p>
-            <div class="lc-field"><label class="screen-reader-text" for="lc-custom-css"><?php esc_html_e( 'Custom CSS', 'loginaura' ); ?></label>
-                <textarea name="custom_css" id="lc-custom-css" rows="14" spellcheck="false" placeholder="/* body.login { } */"><?php echo esc_textarea( $s['custom_css'] ); ?></textarea></div>
-        </div>
-    </section>
-
-    <!-- Add-ons -->
     <section class="lc-panel" id="lc-tab-addons" data-group="<?php echo esc_attr( $group_of['addons'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Add-ons', 'loginaura' ); ?></h2>
@@ -422,8 +464,12 @@ foreach ( $groups as $group_key => $group ) {
         </div>
     </section>
 
-    <!-- Advanced -->
-    <section class="lc-panel" id="lc-tab-advanced" data-group="<?php echo esc_attr( $group_of['advanced'] ); ?>" hidden>
+    <section class="lc-panel" id="lc-tab-tools" data-group="<?php echo esc_attr( $group_of['tools'] ); ?>" hidden>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Setup guide', 'loginaura' ); ?></h2>
+            <p class="lc-section-desc"><?php esc_html_e( 'Run the four-step guide again. It only changes what you choose in it.', 'loginaura' ); ?></p>
+            <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( LoginAura_Admin::guide_url() ); ?>"><?php $icon( 'sliders', 16 ); ?><span><?php esc_html_e( 'Open the setup guide', 'loginaura' ); ?></span></a>
+        </div>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Uninstall', 'loginaura' ); ?></h2>
             <div class="lc-toggles"><?php $this->toggle( 'remove_on_uninstall', __( 'Delete all settings when the plugin is deleted', 'loginaura' ), __( 'Your settings are kept when you only deactivate it.', 'loginaura' ), $s ); ?></div>
@@ -436,6 +482,28 @@ foreach ( $groups as $group_key => $group ) {
     </section>
 
     </form>
+
+    </div>
+    <aside class="lc-side" id="lc-side" aria-label="<?php esc_attr_e( 'Preview of your login page', 'loginaura' ); ?>">
+        <p class="lc-guide-side-title"><?php esc_html_e( 'Live preview', 'loginaura' ); ?></p>
+        <div class="lc-pv" id="lc-pv">
+            <div class="lc-pv-card">
+                <span class="lc-pv-badge" id="lc-pv-badge" hidden></span>
+                <div class="lc-pv-logo" id="lc-pv-logo"><?php $icon( 'lock', 26 ); ?></div>
+                <p class="lc-pv-tag" id="lc-pv-tag"></p>
+                <span class="lc-pv-label"><?php esc_html_e( 'Username or email', 'loginaura' ); ?></span>
+                <span class="lc-pv-input"></span>
+                <span class="lc-pv-label"><?php esc_html_e( 'Password', 'loginaura' ); ?></span>
+                <span class="lc-pv-input"></span>
+                <span class="lc-pv-btn" id="lc-pv-btn"><?php esc_html_e( 'Sign in', 'loginaura' ); ?></span>
+                <span class="lc-pv-magic" id="lc-pv-magic" hidden></span>
+                <span class="lc-pv-link"><?php esc_html_e( 'Lost your password?', 'loginaura' ); ?></span>
+            </div>
+            <p class="lc-pv-foot" id="lc-pv-foot" hidden></p>
+        </div>
+        <p class="lc-hint"><?php esc_html_e( 'A close sketch. Open the real page to check the details.', 'loginaura' ); ?></p>
+    </aside>
+    </div>
 
     <p class="lc-footer-credit">
         <?php esc_html_e( 'Login Aura, a product of', 'loginaura' ); ?>

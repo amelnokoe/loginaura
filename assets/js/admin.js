@@ -6,10 +6,11 @@
     var $form = $('#lc-form');
     var programmatic = false; // true while a theme fills the fields in
 
-    function markUnsaved() { $('#lc-unsaved').prop('hidden', false); }
+    function markUnsaved() { $('#lc-unsaved').prop('hidden', false); schedulePreview(); }
 
     $form.on('submit', function (e) { e.preventDefault(); });
 
+    var lastTab = {}; // remember the panel last open in each group
     // ── Navigation: groups in the bar, panels in the pills ──
     function openTab(tab) {
         var $panel = $('#lc-tab-' + tab);
@@ -23,17 +24,70 @@
         $('.lc-subnav[data-group="' + group + '"]').prop('hidden', false);
         $('.lc-subtab').removeClass('active').attr('aria-selected', 'false');
         $('.lc-subtab[data-tab="' + tab + '"]').addClass('active').attr('aria-selected', 'true');
+        $('#lc-layout').toggleClass('has-preview', group === 'overview' || group === 'design');
+        lastTab[group] = tab;
     }
-    var lastTab = {}; // remember the panel last open in each group
     $('.lc-nav-link').on('click', function () {
         var group = $(this).data('group');
         openTab(lastTab[group] || $(this).data('tab'));
     });
-    $('.lc-subtab').on('click', function () {
-        var tab = $(this).data('tab');
-        lastTab[$('#lc-tab-' + tab).data('group')] = tab;
-        openTab(tab);
-    });
+    $('.lc-subtab').on('click', function () { openTab($(this).data('tab')); });
+    // "Change" links on the Overview jump straight to a panel.
+    $(document).on('click', '.lc-status-go', function () { openTab($(this).data('go')); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+
+    // ── Live preview: a sketch of the login page, redrawn from the form ──
+    var pvTimer = null;
+    function schedulePreview() { window.clearTimeout(pvTimer); pvTimer = window.setTimeout(renderPreview, 30); }
+    function val(name) { var $f = $form.find('[name="' + name + '"]').first(); return $f.length ? String($f.val() || '') : ''; }
+    function on(name) { return val(name) === '1'; }
+    function renderPreview() {
+        var el = document.getElementById('lc-pv');
+        if (!el) { return; }
+        var st = el.style, bg;
+        var type = val('bg_type');
+        if (type === 'gradient') { bg = 'linear-gradient(' + (parseInt(val('bg_gradient_angle'), 10) || 0) + 'deg,' + val('bg_gradient_from') + ',' + val('bg_gradient_to') + ')'; }
+        else if (type === 'image' && val('bg_image_url')) { bg = 'center / cover no-repeat url("' + val('bg_image_url').replace(/["\\]/g, '') + '")'; }
+        else { bg = val('bg_color'); }
+        var accent = val('accent_color');
+        if (bg) { st.setProperty('--pv-bg', bg); }
+        st.setProperty('--pv-card', val('card_bg_color'));
+        st.setProperty('--pv-border', val('card_border_color') || 'transparent');
+        st.setProperty('--pv-label', val('label_color'));
+        st.setProperty('--pv-input', val('input_bg_color'));
+        st.setProperty('--pv-input-border', val('input_border_color'));
+        st.setProperty('--pv-input-text', val('input_text_color'));
+        st.setProperty('--pv-accent', accent);
+        st.setProperty('--pv-btn-text', val('button_text_color'));
+        st.setProperty('--pv-link', val('link_color') || accent);
+        st.setProperty('--pv-radius', (parseInt(val('card_border_radius'), 10) || 0) + 'px');
+        st.setProperty('--pv-btn-radius', (parseInt(val('button_radius'), 10) || 0) + 'px');
+        st.setProperty('--pv-shadow', on('card_shadow') ? '0 10px 30px -14px rgba(15,23,42,.35)' : 'none');
+        var w = parseInt(val('card_width'), 10) || 400;
+        st.setProperty('--pv-card-w', Math.round(Math.min(100, Math.max(70, (w / 400) * 88))) + '%');
+        el.classList.toggle('has-line', on('show_shimmer_line'));
+
+        var logo = document.getElementById('lc-pv-logo'), url = val('logo_url');
+        if (url) {
+            if (logo.getAttribute('data-url') !== url) {
+                logo.innerHTML = ''; var img = new Image(); img.alt = ''; img.src = url; logo.appendChild(img); logo.setAttribute('data-url', url);
+            }
+        } else if (logo.getAttribute('data-url') !== '') {
+            logo.innerHTML = logo.getAttribute('data-icon') || ''; logo.setAttribute('data-url', '');
+        }
+        document.getElementById('lc-pv-tag').textContent = val('tagline') || cfg.default_tagline;
+        document.getElementById('lc-pv-btn').textContent = val('button_label') || cfg.default_button;
+        var badge = document.getElementById('lc-pv-badge');
+        badge.hidden = !(on('show_badge') && val('badge_text'));
+        badge.textContent = val('badge_text');
+        var magic = document.getElementById('lc-pv-magic');
+        magic.hidden = !on('magic_link_enabled');
+        magic.textContent = val('magic_link_label') || cfg.default_magic;
+        var foot = document.getElementById('lc-pv-foot');
+        var ft = val('custom_footer_text').replace(/<[^>]*>/g, '').trim();
+        foot.hidden = !ft; foot.textContent = ft;
+    }
+    (function () { var l = document.getElementById('lc-pv-logo'); if (l) { l.setAttribute('data-icon', l.innerHTML); l.setAttribute('data-url', ''); } })();
 
     // ── Colour pickers ──
     function pickerChanged() {
@@ -204,4 +258,5 @@
             })
             .fail(function () { showError(); });
     });
+    renderPreview();
 }(jQuery));

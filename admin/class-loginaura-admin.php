@@ -65,6 +65,8 @@ class LoginAura_Admin {
         wp_enqueue_script( $handle, LOGINAURA_URL . 'assets/js/' . ( $guide ? 'onboarding.js' : 'admin.js' ), [ 'jquery', 'wp-color-picker' ], LOGINAURA_VERSION, true );
         wp_localize_script( $handle, 'LoginAura', [
             'settings_url' => admin_url( 'admin.php?page=' . LOGINAURA_SLUG ),
+            'default_button' => __( 'Log In', 'loginaura' ),
+            'default_magic'  => __( 'Email me a login link', 'loginaura' ),
             'login_url'    => wp_login_url(),
             'step_of'      => __( 'Step %1$d of %2$d', 'loginaura' ),
             'next'         => __( 'Continue', 'loginaura' ),
