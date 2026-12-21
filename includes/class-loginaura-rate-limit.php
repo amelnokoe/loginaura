@@ -3,14 +3,24 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * LoginAura_Rate_Limit
- * Brute-force protection — limits failed login attempts per IP.
- * Stores attempt counts in WP transients (no DB table needed).
+ * Limits failed login attempts per visitor address. Counts live in transients; no table is needed.
+ *
+ * The visitor address is the connection address (REMOTE_ADDR). A forwarded-for header is read only when the
+ * site owner has said which one their proxy sets (Settings > Security). Reading those headers by default would let
+ * anyone dodge the limit, or lock someone else out, by sending a made-up header.
  */
 class LoginAura_Rate_Limit {
 
     private static $instance = null;
     const TRANSIENT_PREFIX = 'loginaura_rl_';
     const LOCK_PREFIX      = 'loginaura_lock_';
+
+    /** Proxy headers the site owner can choose from. */
+    const PROXY_HEADERS = [
+        'HTTP_CF_CONNECTING_IP' => 'Cloudflare (CF-Connecting-IP)',
+        'HTTP_X_FORWARDED_FOR'  => 'X-Forwarded-For',
+        'HTTP_X_REAL_IP'        => 'X-Real-IP',
+    ];
 
     public static function instance(): self {
         if ( null === self::$instance ) {
@@ -21,136 +31,142 @@ class LoginAura_Rate_Limit {
     }
 
     private function hooks(): void {
-        add_action( 'wp_login_failed',       [ $this, 'record_failure' ] );
-        add_filter( 'authenticate',          [ $this, 'check_lockout' ], 1, 3 );
-        add_action( 'wp_login',              [ $this, 'clear_on_success' ], 10, 2 );
-        add_filter( 'login_message',         [ $this, 'lockout_message' ] );
+        add_action( 'wp_login_failed', [ $this, 'record_failure' ] );
+        add_filter( 'authenticate',    [ $this, 'check_lockout' ], 1, 3 );
+        add_action( 'wp_login',        [ $this, 'clear_on_success' ], 10, 2 );
+        add_filter( 'login_message',   [ $this, 'remaining_notice' ] );
     }
 
     private function is_enabled(): bool {
         return ! empty( loginaura()->get( 'rate_limit_enabled', false ) );
     }
 
-    private function get_ip(): string {
-        $keys = [ 'HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'REMOTE_ADDR' ];
-        foreach ( $keys as $key ) {
-            if ( ! empty( $_SERVER[ $key ] ) ) {
-                $ip = trim( explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ) )[0] );
-                if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) return $ip;
-            }
-        }
-        return '0.0.0.0';
+    // ── Settings, always inside safe bounds ──
+    private function max_attempts(): int {
+        return LoginAura_Settings::clamp_int( loginaura()->get( 'rate_limit_attempts', 5 ), 2, 20 );
+    }
+    private function window(): int {
+        return LoginAura_Settings::clamp_int( loginaura()->get( 'rate_limit_window', 15 ), 5, 60 ) * MINUTE_IN_SECONDS;
+    }
+    private function lockout_minutes(): int {
+        return LoginAura_Settings::clamp_int( loginaura()->get( 'rate_limit_lockout', 30 ), 5, 1440 );
     }
 
-    private function get_transient_key( string $ip ): string {
+    /**
+     * Pure: pick the visitor address from a server array.
+     *
+     * @param array<string,mixed> $server  Usually $_SERVER.
+     * @param string              $header  A key of PROXY_HEADERS, or '' to use only the connection address.
+     */
+    public static function client_ip( array $server, string $header = '' ): string {
+        if ( '' !== $header && isset( self::PROXY_HEADERS[ $header ] ) && ! empty( $server[ $header ] ) && is_string( $server[ $header ] ) ) {
+            $parts = array_map( 'trim', explode( ',', $server[ $header ] ) );
+            // A proxy appends the address it saw, so the last entry is the one it vouches for.
+            $ip = 'HTTP_X_FORWARDED_FOR' === $header ? end( $parts ) : reset( $parts );
+            if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+                return $ip;
+            }
+        }
+        $remote = isset( $server['REMOTE_ADDR'] ) && is_string( $server['REMOTE_ADDR'] ) ? trim( $server['REMOTE_ADDR'] ) : '';
+        return filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '0.0.0.0';
+    }
+
+    private function get_ip(): string {
+        $header = (string) loginaura()->get( 'trusted_proxy_header', '' );
+        return self::client_ip( $_SERVER, $header ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- validated with filter_var in client_ip().
+    }
+
+    private function count_key( string $ip ): string {
         return self::TRANSIENT_PREFIX . md5( $ip );
     }
 
-    private function get_lock_key( string $ip ): string {
+    private function lock_key( string $ip ): string {
         return self::LOCK_PREFIX . md5( $ip );
     }
 
     // ── Record a failed attempt ──
-    public function record_failure( string $username ): void {
-        if ( ! $this->is_enabled() ) return;
+    public function record_failure( $username ): void {
+        if ( ! $this->is_enabled() ) {
+            return;
+        }
+        $ip       = $this->get_ip();
+        $attempts = (int) get_transient( $this->count_key( $ip ) ) + 1;
+        set_transient( $this->count_key( $ip ), $attempts, $this->window() );
 
-        $ip          = $this->get_ip();
-        $max         = absint( loginaura()->get( 'rate_limit_attempts', 5 ) );
-        $window      = absint( loginaura()->get( 'rate_limit_window', 15 ) ) * MINUTE_IN_SECONDS;
-        $lockout_dur = absint( loginaura()->get( 'rate_limit_lockout', 30 ) ) * MINUTE_IN_SECONDS;
-        $tkey        = $this->get_transient_key( $ip );
-        $lkey        = $this->get_lock_key( $ip );
-
-        // Get current count
-        $attempts = (int) get_transient( $tkey );
-        $attempts++;
-        set_transient( $tkey, $attempts, $window );
-
-        // Lock if threshold reached
-        if ( $attempts >= $max ) {
-            set_transient( $lkey, time(), $lockout_dur );
-            delete_transient( $tkey ); // Reset counter
-
-            // Send admin alert if enabled
-            $this->maybe_send_alert( $ip, $username, $attempts );
+        if ( $attempts >= $this->max_attempts() ) {
+            set_transient( $this->lock_key( $ip ), time(), $this->lockout_minutes() * MINUTE_IN_SECONDS );
+            delete_transient( $this->count_key( $ip ) );
+            $this->maybe_send_alert( $ip, (string) $username, $attempts );
         }
     }
 
-    // ── Check lockout before authentication ──
-    public function check_lockout( $user, string $username, string $password ) {
-        if ( ! $this->is_enabled() ) return $user;
-
-        $ip   = $this->get_ip();
-        $lkey = $this->get_lock_key( $ip );
-        $lock = get_transient( $lkey );
-
-        if ( $lock !== false ) {
-            $lockout_dur = absint( loginaura()->get( 'rate_limit_lockout', 30 ) );
+    // ── Refuse before WordPress checks the password ──
+    public function check_lockout( $user, $username = '', $password = '' ) {
+        if ( ! $this->is_enabled() ) {
+            return $user;
+        }
+        if ( false !== get_transient( $this->lock_key( $this->get_ip() ) ) ) {
             return new WP_Error(
                 'loginaura_locked',
                 sprintf(
-                    __( '<strong>Too many failed attempts.</strong> Your IP has been temporarily blocked. Please try again in %d minutes.', 'loginaura' ),
-                    $lockout_dur
+                    /* translators: %d: number of minutes */
+                    esc_html__( 'Too many failed attempts. Please try again in %d minutes.', 'loginaura' ),
+                    $this->lockout_minutes()
                 )
             );
         }
-
         return $user;
     }
 
-    // ── Clear on successful login ──
-    public function clear_on_success( string $user_login, WP_User $user ): void {
+    // ── A successful login clears the count ──
+    public function clear_on_success( $user_login, $user ): void {
         $ip = $this->get_ip();
-        delete_transient( $this->get_transient_key( $ip ) );
-        delete_transient( $this->get_lock_key( $ip ) );
+        delete_transient( $this->count_key( $ip ) );
+        delete_transient( $this->lock_key( $ip ) );
     }
 
-    // ── Show remaining attempts on login form ──
-    public function lockout_message( string $message ): string {
-        if ( ! $this->is_enabled() ) return $message;
-
-        $ip      = $this->get_ip();
-        $tkey    = $this->get_transient_key( $ip );
-        $lkey    = $this->get_lock_key( $ip );
-        $max     = absint( loginaura()->get( 'rate_limit_attempts', 5 ) );
-        $attempts= (int) get_transient( $tkey );
-
-        // Show warning when getting close
-        if ( $attempts > 0 && $attempts < $max && get_transient( $lkey ) === false ) {
-            $remaining = $max - $attempts;
-            $message  .= '<p class="message" style="border-left:4px solid #f59e0b;background:rgba(245,158,11,0.08);padding:10px 14px;color:#f59e0b;font-size:0.85rem;">'
-                . sprintf(
-                    _n( '%d login attempt remaining before your IP is temporarily blocked.', '%d login attempts remaining before your IP is temporarily blocked.', $remaining, 'loginaura' ),
-                    $remaining
-                )
-                . '</p>';
+    // ── Tell the visitor how many tries are left ──
+    public function remaining_notice( $message ) {
+        if ( ! $this->is_enabled() || ! is_string( $message ) ) {
+            return $message;
         }
-
+        $ip       = $this->get_ip();
+        $attempts = (int) get_transient( $this->count_key( $ip ) );
+        $max      = $this->max_attempts();
+        if ( $attempts > 0 && $attempts < $max && false === get_transient( $this->lock_key( $ip ) ) ) {
+            $remaining = $max - $attempts;
+            $message  .= '<p class="message loginaura-notice">' . esc_html( sprintf(
+                /* translators: %d: attempts left */
+                _n( '%d attempt left before sign-in is paused for a while.', '%d attempts left before sign-in is paused for a while.', $remaining, 'loginaura' ),
+                $remaining
+            ) ) . '</p>';
+        }
         return $message;
     }
 
-    // ── Send admin email alert ──
+    // ── Email the site admin when an address is paused ──
     private function maybe_send_alert( string $ip, string $username, int $count ): void {
-        if ( ! loginaura()->get( 'rate_limit_alert_email', false ) ) return;
-
-        $email   = get_option( 'admin_email' );
-        $site    = get_bloginfo( 'name' );
-        $subject = sprintf( '[%s] Security Alert: Multiple failed login attempts detected', $site );
+        if ( ! loginaura()->get( 'rate_limit_alert_email', false ) ) {
+            return;
+        }
+        $site    = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+        /* translators: %s: site name */
+        $subject = sprintf( __( '[%s] Sign-in paused for one address', 'loginaura' ), $site );
         $body    = sprintf(
-            "Hello,\n\nLoginAura has blocked an IP address after %d failed login attempts.\n\nIP Address: %s\nLast username tried: %s\nSite: %s\nTime: %s\n\nThe IP has been temporarily blocked. No action is required unless you see this repeatedly.\n\n— LoginAura Security",
+            /* translators: 1: number of attempts, 2: IP address, 3: username tried, 4: site address, 5: time */
+            __( "Login Aura paused sign-in for one address after %1\$d failed attempts.\n\nAddress: %2\$s\nLast username tried: %3\$s\nSite: %4\$s\nTime: %5\$s\n\nNo action is needed unless this keeps happening.", 'loginaura' ),
             $count,
             $ip,
-            $username,
+            substr( sanitize_text_field( $username ), 0, 60 ),
             home_url(),
             current_time( 'mysql' )
         );
-
-        wp_mail( $email, $subject, $body );
+        wp_mail( get_option( 'admin_email' ), $subject, $body );
     }
 
-    // ── Unlock an IP manually (admin use) ──
+    // ── Let an address back in (for the site owner) ──
     public static function unlock_ip( string $ip ): void {
-        delete_transient( self::LOCK_PREFIX      . md5( $ip ) );
+        delete_transient( self::LOCK_PREFIX . md5( $ip ) );
         delete_transient( self::TRANSIENT_PREFIX . md5( $ip ) );
     }
 }

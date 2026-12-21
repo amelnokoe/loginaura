@@ -1,54 +1,49 @@
-/* LoginAura — Customizer Preview JS
-   Handles live postMessage updates in the Customizer preview */
+/* Login Aura: Customizer sidebar. Shows the fields that apply and fills in a theme's values. */
 (function ($) {
     'use strict';
     var api = wp.customize;
+    var cfg = window.LoginAuraPresets || { option: 'loginaura_settings', presets: {} };
 
-    // Reload preview on any LoginAura setting change
-    // (full refresh approach — simplest and most reliable for login page)
-    api.bind('change', function (setting) {
-        if (setting.id.indexOf('loginaura_settings') === 0) {
-            api.previewer.refresh();
-        }
-    });
+    function id(key) { return cfg.option + '[' + key + ']'; }
 
-}(jQuery));
-
-/* ============================================================ */
-
-/* LoginAura — Customizer Controls JS
-   Handles conditional show/hide in the Customizer sidebar */
-(function ($) {
-    'use strict';
-    var api = wp.customize;
+    function toggleControl(key, show) {
+        api.control(id(key), function (control) { control.toggle(!!show); });
+    }
 
     api.bind('ready', function () {
 
-        // Show/hide bg controls based on bg_type
-        api('loginaura_settings[bg_type]', function (setting) {
-            setting.bind(function (val) {
-                api.control('loginaura_settings[bg_color]',         function(c){ c.toggle(val === 'color'); });
-                api.control('loginaura_settings[bg_image_url]',     function(c){ c.toggle(val === 'image'); });
-                api.control('loginaura_settings[bg_gradient_from]', function(c){ c.toggle(val === 'gradient'); });
-                api.control('loginaura_settings[bg_gradient_to]',   function(c){ c.toggle(val === 'gradient'); });
-                api.control('loginaura_settings[bg_gradient_angle]',function(c){ c.toggle(val === 'gradient'); });
-            });
+        // Background fields follow the background type.
+        api(id('bg_type'), function (setting) {
+            function sync(val) {
+                toggleControl('bg_color', val === 'color');
+                toggleControl('bg_image_url', val === 'image');
+                toggleControl('bg_gradient_from', val === 'gradient');
+                toggleControl('bg_gradient_to', val === 'gradient');
+                toggleControl('bg_gradient_angle', val === 'gradient');
+            }
+            sync(setting.get());
+            setting.bind(sync);
         });
 
-        // Show/hide badge text based on show_badge
-        api('loginaura_settings[show_badge]', function (setting) {
-            setting.bind(function (val) {
-                api.control('loginaura_settings[badge_text]', function(c){ c.toggle(!!val); });
-            });
+        api(id('show_badge'), function (setting) {
+            toggleControl('badge_text', setting.get());
+            setting.bind(function (val) { toggleControl('badge_text', val); });
         });
 
-        // Show/hide generic error message based on hide_login_errors
-        api('loginaura_settings[hide_login_errors]', function (setting) {
-            setting.bind(function (val) {
-                api.control('loginaura_settings[generic_error_message]', function(c){ c.toggle(!!val); });
-            });
+        api(id('hide_login_errors'), function (setting) {
+            toggleControl('generic_error_message', setting.get());
+            setting.bind(function (val) { toggleControl('generic_error_message', val); });
         });
 
+        // Choosing a theme fills in its colours. "Custom" leaves everything as it is.
+        api(id('theme'), function (setting) {
+            setting.bind(function (theme) {
+                var preset = cfg.presets[theme];
+                if (!preset) { return; }
+                $.each(preset, function (key, value) {
+                    api(id(key), function (s) { s.set(value); });
+                });
+            });
+        });
     });
-
 }(jQuery));

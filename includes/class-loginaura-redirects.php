@@ -3,7 +3,10 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * LoginAura_Redirects
- * Role-based login redirects + custom logout redirect.
+ * Role-based login redirects and a custom logout redirect.
+ *
+ * Where someone was heading (a link that sent them to the login page first) always wins.
+ * The role page, then the all-users page, only replace WordPress's own default.
  */
 class LoginAura_Redirects {
 
@@ -23,48 +26,44 @@ class LoginAura_Redirects {
     }
 
     /**
-     * After login → redirect based on role or global URL.
+     * Pure: which URL (if any) should replace the default for these roles?
+     *
+     * @param string[]             $roles    The user's roles.
+     * @param array<string,mixed>  $settings Saved settings.
      */
-    public function login_redirect( string $redirect_to, string $requested_redirect_to, $user ): string {
-        if ( is_wp_error( $user ) ) {
-            return $redirect_to;
-        }
-
-        $s = loginaura()->all();
-
-        // Check role-specific redirects first
-        if ( $user instanceof WP_User ) {
-            $role_map = [
-                'administrator' => $s['redirect_admin_role']      ?? '',
-                'editor'        => $s['redirect_editor_role']     ?? '',
-                'author'        => $s['redirect_author_role']     ?? '',
-                'subscriber'    => $s['redirect_subscriber_role'] ?? '',
-            ];
-
-            foreach ( $role_map as $role => $url ) {
-                if ( ! empty( $url ) && in_array( $role, (array) $user->roles, true ) ) {
-                    return esc_url_raw( $url );
-                }
+    public static function target_for( array $roles, array $settings ): string {
+        foreach ( $roles as $role ) {
+            $url = $settings[ 'redirect_role_' . $role ] ?? '';
+            if ( is_string( $url ) && '' !== $url ) {
+                return $url;
             }
         }
-
-        // Fall back to global redirect
-        $global = $s['redirect_after_login'] ?? '';
-        if ( ! empty( $global ) ) {
-            return esc_url_raw( $global );
-        }
-
-        return $redirect_to;
+        $global = $settings['redirect_after_login'] ?? '';
+        return is_string( $global ) ? $global : '';
     }
 
-    /**
-     * After logout → redirect to custom URL.
-     */
-    public function logout_redirect( string $redirect_to, string $requested_redirect_to, $user ): string {
-        $url = loginaura()->get( 'redirect_after_logout', '' );
-        if ( ! empty( $url ) ) {
-            return esc_url_raw( $url );
+    public function login_redirect( $redirect_to, $requested_redirect_to, $user ) {
+        if ( ! $user instanceof WP_User ) {
+            return $redirect_to;
         }
-        return $redirect_to;
+        // The person asked for a specific page: keep it.
+        if ( is_string( $requested_redirect_to ) && '' !== $requested_redirect_to ) {
+            return $redirect_to;
+        }
+        $url = self::target_for( (array) $user->roles, loginaura()->all() );
+        if ( '' === $url ) {
+            return $redirect_to;
+        }
+        $url = esc_url_raw( $url );
+        return '' !== $url ? $url : $redirect_to;
+    }
+
+    public function logout_redirect( $redirect_to, $requested_redirect_to, $user ) {
+        // A logout link with its own redirect_to keeps it.
+        if ( is_string( $requested_redirect_to ) && '' !== $requested_redirect_to ) {
+            return $redirect_to;
+        }
+        $url = esc_url_raw( (string) loginaura()->get( 'redirect_after_logout', '' ) );
+        return '' !== $url ? $url : $redirect_to;
     }
 }

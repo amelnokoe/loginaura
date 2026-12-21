@@ -3,8 +3,10 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * LoginAura_Customizer
- * Registers LoginAura settings in the WordPress Customizer
- * so users can preview changes live.
+ * The same settings in the WordPress Customizer, so changes can be previewed on the login page.
+ *
+ * Settings are stored in the plugin's own option (type "option"), the same place the settings screen saves to.
+ * Each change reloads the preview; the login page is drawn by PHP, so there is nothing to patch live.
  */
 class LoginAura_Customizer {
 
@@ -19,280 +21,154 @@ class LoginAura_Customizer {
     }
 
     private function hooks(): void {
-        add_action( 'customize_register',        [ $this, 'register' ] );
-        add_action( 'customize_preview_init',    [ $this, 'preview_js' ] );
+        add_action( 'customize_register',                 [ $this, 'register' ] );
         add_action( 'customize_controls_enqueue_scripts', [ $this, 'controls_js' ] );
     }
-
-    public function register( WP_Customize_Manager $wp_customize ): void {
-
-        // ── Panel ──
-        $wp_customize->add_panel( 'loginaura_panel', [
-            'title'       => '🔐 LoginAura',
-            'description' => 'Customize your WordPress login page.',
-            'priority'    => 200,
-        ] );
-
-        // ════════════════════════════
-        // Section: Theme
-        // ════════════════════════════
-        $wp_customize->add_section( 'loginaura_theme', [
-            'title'    => 'Theme Preset',
-            'panel'    => 'loginaura_panel',
-            'priority' => 10,
-        ] );
-
-        $this->add_select( $wp_customize, 'theme', 'loginaura_theme', 'Theme', [
-            'dark'    => '🌑 Dark (default)',
-            'light'   => '☀️ Light',
-            'minimal' => '⬜ Minimal',
-            'custom'  => '🎨 Custom',
-        ] );
-
-        // ════════════════════════════
-        // Section: Logo & Branding
-        // ════════════════════════════
-        $wp_customize->add_section( 'loginaura_logo', [
-            'title'    => 'Logo & Branding',
-            'panel'    => 'loginaura_panel',
-            'priority' => 20,
-        ] );
-
-        $this->add_image(  $wp_customize, 'logo_url',       'loginaura_logo', 'Logo Image' );
-        $this->add_number( $wp_customize, 'logo_width',     'loginaura_logo', 'Logo Width (px)' );
-        $this->add_number( $wp_customize, 'logo_height',    'loginaura_logo', 'Logo Height (px)' );
-        $this->add_text(   $wp_customize, 'logo_link_url',  'loginaura_logo', 'Logo Link URL' );
-        $this->add_text(   $wp_customize, 'logo_link_title','loginaura_logo', 'Logo Alt Text' );
-        $this->add_text(   $wp_customize, 'page_title',     'loginaura_logo', 'Browser Tab Title' );
-        $this->add_text(   $wp_customize, 'tagline',        'loginaura_logo', 'Tagline (below logo)' );
-
-        // ════════════════════════════
-        // Section: Background
-        // ════════════════════════════
-        $wp_customize->add_section( 'loginaura_bg', [
-            'title'    => 'Background',
-            'panel'    => 'loginaura_panel',
-            'priority' => 30,
-        ] );
-
-        $this->add_select( $wp_customize, 'bg_type', 'loginaura_bg', 'Background Type', [
-            'color'    => 'Solid Color',
-            'gradient' => 'Gradient',
-            'image'    => 'Image',
-        ] );
-        $this->add_color( $wp_customize, 'bg_color',           'loginaura_bg', 'Background Color' );
-        $this->add_image( $wp_customize, 'bg_image_url',       'loginaura_bg', 'Background Image' );
-        $this->add_color( $wp_customize, 'bg_gradient_from',   'loginaura_bg', 'Gradient From' );
-        $this->add_color( $wp_customize, 'bg_gradient_to',     'loginaura_bg', 'Gradient To' );
-        $this->add_number($wp_customize, 'bg_gradient_angle',  'loginaura_bg', 'Gradient Angle (deg)' );
-
-        // ════════════════════════════
-        // Section: Card / Form
-        // ════════════════════════════
-        $wp_customize->add_section( 'loginaura_card', [
-            'title'    => 'Login Card',
-            'panel'    => 'loginaura_panel',
-            'priority' => 40,
-        ] );
-
-        $this->add_color(   $wp_customize, 'card_bg_color',      'loginaura_card', 'Card Background' );
-        $this->add_text(    $wp_customize, 'card_border_color',  'loginaura_card', 'Card Border Color (CSS)' );
-        $this->add_number(  $wp_customize, 'card_border_radius', 'loginaura_card', 'Border Radius (px)' );
-        $this->add_number(  $wp_customize, 'card_width',         'loginaura_card', 'Card Width (px)' );
-        $this->add_checkbox($wp_customize, 'card_shadow',        'loginaura_card', 'Show Drop Shadow' );
-        $this->add_checkbox($wp_customize, 'show_shimmer_line',  'loginaura_card', 'Show Shimmer Line on Card' );
-
-        // ════════════════════════════
-        // Section: Colors & Button
-        // ════════════════════════════
-        $wp_customize->add_section( 'loginaura_colors', [
-            'title'    => 'Colors & Button',
-            'panel'    => 'loginaura_panel',
-            'priority' => 50,
-        ] );
-
-        $this->add_color(  $wp_customize, 'accent_color',      'loginaura_colors', 'Accent / Button Color' );
-        $this->add_color(  $wp_customize, 'button_text_color', 'loginaura_colors', 'Button Text Color' );
-        $this->add_number( $wp_customize, 'button_radius',     'loginaura_colors', 'Button Border Radius (px)' );
-        $this->add_text(   $wp_customize, 'button_label',      'loginaura_colors', 'Button Label' );
-        $this->add_color(  $wp_customize, 'label_color',       'loginaura_colors', 'Field Label Color' );
-        $this->add_color(  $wp_customize, 'input_bg_color',    'loginaura_colors', 'Input Background' );
-        $this->add_text(   $wp_customize, 'input_border_color','loginaura_colors', 'Input Border Color (CSS)' );
-        $this->add_color(  $wp_customize, 'input_text_color',  'loginaura_colors', 'Input Text Color' );
-        $this->add_color(  $wp_customize, 'link_color',        'loginaura_colors', 'Link Color' );
-        $this->add_color(  $wp_customize, 'link_hover_color',  'loginaura_colors', 'Link Hover Color' );
-
-        // ════════════════════════════
-        // Section: Effects
-        // ════════════════════════════
-        $wp_customize->add_section( 'loginaura_effects', [
-            'title'    => 'Effects & Badge',
-            'panel'    => 'loginaura_panel',
-            'priority' => 60,
-        ] );
-
-        $this->add_checkbox( $wp_customize, 'show_grid',  'loginaura_effects', 'Show Grid Background' );
-        $this->add_checkbox( $wp_customize, 'show_glow',  'loginaura_effects', 'Show Glow Effect' );
-        $this->add_checkbox( $wp_customize, 'show_badge', 'loginaura_effects', 'Show Badge above form' );
-        $this->add_text(     $wp_customize, 'badge_text', 'loginaura_effects', 'Badge Text' );
-
-        // ════════════════════════════
-        // Section: Form Options
-        // ════════════════════════════
-        $wp_customize->add_section( 'loginaura_form', [
-            'title'    => 'Form Options',
-            'panel'    => 'loginaura_panel',
-            'priority' => 70,
-        ] );
-
-        $this->add_checkbox( $wp_customize, 'show_lost_password',  'loginaura_form', 'Show "Lost Password" link' );
-        $this->add_checkbox( $wp_customize, 'show_back_to_site',   'loginaura_form', 'Show "Back to Site" link' );
-        $this->add_checkbox( $wp_customize, 'show_remember_me',    'loginaura_form', 'Show "Remember Me" checkbox' );
-        $this->add_checkbox( $wp_customize, 'show_register_link',  'loginaura_form', 'Show "Register" link' );
-        $this->add_checkbox( $wp_customize, 'hide_login_errors',   'loginaura_form', 'Hide specific login error messages' );
-        $this->add_text(     $wp_customize, 'generic_error_message','loginaura_form','Custom error message' );
-        $this->add_textarea( $wp_customize, 'custom_footer_text',  'loginaura_form', 'Custom Footer Text (HTML ok)' );
-
-        // ════════════════════════════
-        // Section: Redirects
-        // ════════════════════════════
-        $wp_customize->add_section( 'loginaura_redirects', [
-            'title'    => 'Redirects',
-            'panel'    => 'loginaura_panel',
-            'priority' => 80,
-        ] );
-
-        $this->add_text( $wp_customize, 'redirect_after_login',    'loginaura_redirects', 'After Login (all roles, URL)' );
-        $this->add_text( $wp_customize, 'redirect_admin_role',     'loginaura_redirects', 'Admin Role → redirect to' );
-        $this->add_text( $wp_customize, 'redirect_editor_role',    'loginaura_redirects', 'Editor Role → redirect to' );
-        $this->add_text( $wp_customize, 'redirect_author_role',    'loginaura_redirects', 'Author Role → redirect to' );
-        $this->add_text( $wp_customize, 'redirect_subscriber_role','loginaura_redirects', 'Subscriber Role → redirect to' );
-        $this->add_text( $wp_customize, 'redirect_after_logout',   'loginaura_redirects', 'After Logout → redirect to' );
-
-        // ════════════════════════════
-        // Section: Custom CSS
-        // ════════════════════════════
-        $wp_customize->add_section( 'loginaura_css', [
-            'title'    => 'Custom CSS',
-            'panel'    => 'loginaura_panel',
-            'priority' => 90,
-        ] );
-
-        $this->add_textarea( $wp_customize, 'custom_css', 'loginaura_css', 'Custom CSS (appended last)' );
-    }
-
-    // ════════════════════════════
-    // Helper: Add setting + control shortcuts
-    // ════════════════════════════
 
     private function setting_id( string $key ): string {
         return LOGINAURA_SETTINGS . '[' . $key . ']';
     }
 
-    private function add_color( WP_Customize_Manager $c, string $key, string $section, string $label ): void {
-        $default = LoginAura_Settings::defaults()[ $key ] ?? '#000000';
-        $c->add_setting( $this->setting_id( $key ), [
-            'default'           => $default,
-            'sanitize_callback' => 'sanitize_hex_color',
-            'transport'         => 'postMessage',
+    public function register( WP_Customize_Manager $c ): void {
+        $c->add_panel( 'loginaura_panel', [
+            'title'       => __( 'Login Aura', 'loginaura' ),
+            'description' => __( 'Change how your login page looks. The preview shows your login page.', 'loginaura' ),
+            'priority'    => 200,
+            'capability'  => 'manage_options',
         ] );
-        $c->add_control( new WP_Customize_Color_Control( $c, $this->setting_id( $key ), [
-            'label'   => $label,
-            'section' => $section,
-        ] ) );
+
+        $sections = [
+            'theme' => [ __( 'Theme', 'loginaura' ), [
+                [ 'select', 'theme', __( 'Theme', 'loginaura' ), [
+                    'aura'    => __( 'Aura', 'loginaura' ),
+                    'dark'    => __( 'Dark', 'loginaura' ),
+                    'minimal' => __( 'Minimal', 'loginaura' ),
+                    'custom'  => __( 'Custom', 'loginaura' ),
+                ] ],
+            ] ],
+            'logo' => [ __( 'Logo and text', 'loginaura' ), [
+                [ 'image',  'logo_url',        __( 'Logo', 'loginaura' ) ],
+                [ 'number', 'logo_width',      __( 'Logo width (px)', 'loginaura' ) ],
+                [ 'number', 'logo_height',     __( 'Logo height (px)', 'loginaura' ) ],
+                [ 'url',    'logo_link_url',   __( 'Logo links to', 'loginaura' ) ],
+                [ 'text',   'logo_link_title', __( 'Logo text for screen readers', 'loginaura' ) ],
+                [ 'text',   'page_title',      __( 'Browser tab title', 'loginaura' ) ],
+                [ 'text',   'tagline',         __( 'Line under the logo', 'loginaura' ) ],
+            ] ],
+            'bg' => [ __( 'Background', 'loginaura' ), [
+                [ 'select', 'bg_type', __( 'Background', 'loginaura' ), [
+                    'color'    => __( 'Plain colour', 'loginaura' ),
+                    'gradient' => __( 'Gradient', 'loginaura' ),
+                    'image'    => __( 'Image', 'loginaura' ),
+                ] ],
+                [ 'color',  'bg_color',          __( 'Colour', 'loginaura' ) ],
+                [ 'image',  'bg_image_url',      __( 'Image', 'loginaura' ) ],
+                [ 'color',  'bg_gradient_from',  __( 'Gradient from', 'loginaura' ) ],
+                [ 'color',  'bg_gradient_to',    __( 'Gradient to', 'loginaura' ) ],
+                [ 'number', 'bg_gradient_angle', __( 'Gradient angle (degrees)', 'loginaura' ) ],
+            ] ],
+            'card' => [ __( 'Login card', 'loginaura' ), [
+                [ 'color',    'card_bg_color',      __( 'Card colour', 'loginaura' ) ],
+                [ 'cssc',     'card_border_color',  __( 'Card border colour', 'loginaura' ) ],
+                [ 'number',   'card_border_radius', __( 'Corner radius (px)', 'loginaura' ) ],
+                [ 'number',   'card_width',         __( 'Card width (px)', 'loginaura' ) ],
+                [ 'checkbox', 'card_shadow',        __( 'Soft shadow', 'loginaura' ) ],
+                [ 'checkbox', 'show_shimmer_line',  __( 'Line across the top of the card', 'loginaura' ) ],
+            ] ],
+            'colors' => [ __( 'Colours and button', 'loginaura' ), [
+                [ 'color',  'accent_color',       __( 'Accent and button colour', 'loginaura' ) ],
+                [ 'color',  'button_text_color',  __( 'Button text colour', 'loginaura' ) ],
+                [ 'number', 'button_radius',      __( 'Button corner radius (px)', 'loginaura' ) ],
+                [ 'text',   'button_label',       __( 'Button wording (blank for the WordPress wording)', 'loginaura' ) ],
+                [ 'color',  'label_color',        __( 'Field label colour', 'loginaura' ) ],
+                [ 'color',  'input_bg_color',     __( 'Field background', 'loginaura' ) ],
+                [ 'cssc',   'input_border_color', __( 'Field border colour', 'loginaura' ) ],
+                [ 'color',  'input_text_color',   __( 'Field text colour', 'loginaura' ) ],
+                [ 'color',  'link_color',         __( 'Link colour', 'loginaura' ) ],
+                [ 'color',  'link_hover_color',   __( 'Link hover colour', 'loginaura' ) ],
+            ] ],
+            'effects' => [ __( 'Effects', 'loginaura' ), [
+                [ 'checkbox', 'show_grid',  __( 'Grid behind the page', 'loginaura' ) ],
+                [ 'checkbox', 'show_glow',  __( 'Glow behind the card', 'loginaura' ) ],
+                [ 'checkbox', 'show_badge', __( 'Label above the form', 'loginaura' ) ],
+                [ 'text',     'badge_text', __( 'Label text', 'loginaura' ) ],
+            ] ],
+            'form' => [ __( 'Form', 'loginaura' ), [
+                [ 'checkbox', 'show_lost_password',  __( 'Show the lost password link', 'loginaura' ) ],
+                [ 'checkbox', 'show_back_to_site',   __( 'Show the link back to the site', 'loginaura' ) ],
+                [ 'checkbox', 'show_remember_me',    __( 'Show Remember me', 'loginaura' ) ],
+                [ 'checkbox', 'show_register_link',  __( 'Show the register link', 'loginaura' ) ],
+                [ 'checkbox', 'hide_login_errors',   __( 'Use one general error message', 'loginaura' ) ],
+                [ 'text',     'generic_error_message', __( 'General error message', 'loginaura' ) ],
+                [ 'textarea', 'custom_footer_text',  __( 'Footer text', 'loginaura' ) ],
+            ] ],
+            'redirects' => [ __( 'Redirects', 'loginaura' ), [
+                [ 'url', 'redirect_after_login',  __( 'After login, everyone goes to', 'loginaura' ) ],
+                [ 'url', 'redirect_after_logout', __( 'After logout, go to', 'loginaura' ) ],
+            ] ],
+            'css' => [ __( 'Custom CSS', 'loginaura' ), [
+                [ 'textarea', 'custom_css', __( 'Your CSS, added last', 'loginaura' ) ],
+            ] ],
+        ];
+
+        $priority = 10;
+        foreach ( $sections as $id => $section ) {
+            $section_id = 'loginaura_' . $id;
+            $c->add_section( $section_id, [
+                'title'      => $section[0],
+                'panel'      => 'loginaura_panel',
+                'priority'   => $priority,
+                'capability' => 'manage_options',
+            ] );
+            $priority += 10;
+            foreach ( $section[1] as $field ) {
+                $this->add_field( $c, $section_id, $field );
+            }
+        }
     }
 
-    private function add_text( WP_Customize_Manager $c, string $key, string $section, string $label ): void {
+    /**
+     * @param array $field [ type, key, label, choices? ]
+     */
+    private function add_field( WP_Customize_Manager $c, string $section, array $field ): void {
+        list( $type, $key, $label ) = $field;
         $default = LoginAura_Settings::defaults()[ $key ] ?? '';
-        $c->add_setting( $this->setting_id( $key ), [
+        $id      = $this->setting_id( $key );
+
+        $callbacks = [
+            'color'    => static function ( $v ) use ( $default ) { return sanitize_hex_color( $v ) ?: $default; },
+            'cssc'     => static function ( $v ) use ( $default ) { return LoginAura_Settings::css_color( $v, (string) $default ); },
+            'text'     => 'sanitize_text_field',
+            'textarea' => static function ( $v ) { return $v; },
+            'url'      => 'esc_url_raw',
+            'image'    => 'esc_url_raw',
+            'number'   => 'absint',
+            'checkbox' => static function ( $v ) { return (bool) $v; },
+            'select'   => 'sanitize_text_field',
+        ];
+        if ( 'textarea' === $type ) {
+            $callbacks['textarea'] = 'custom_footer_text' === $key ? 'wp_kses_post' : 'wp_strip_all_tags';
+        }
+
+        $c->add_setting( $id, [
+            'type'              => 'option',
             'default'           => $default,
-            'sanitize_callback' => 'sanitize_text_field',
-            'transport'         => 'postMessage',
+            'capability'        => 'manage_options',
+            'sanitize_callback' => $callbacks[ $type ],
+            'transport'         => 'refresh',
         ] );
-        $c->add_control( $this->setting_id( $key ), [
-            'label'   => $label,
-            'section' => $section,
-            'type'    => 'text',
-        ] );
-    }
 
-    private function add_textarea( WP_Customize_Manager $c, string $key, string $section, string $label ): void {
-        $default = LoginAura_Settings::defaults()[ $key ] ?? '';
-        $c->add_setting( $this->setting_id( $key ), [
-            'default'           => $default,
-            'sanitize_callback' => 'wp_kses_post',
-            'transport'         => 'postMessage',
-        ] );
-        $c->add_control( $this->setting_id( $key ), [
-            'label'   => $label,
-            'section' => $section,
-            'type'    => 'textarea',
-        ] );
-    }
-
-    private function add_number( WP_Customize_Manager $c, string $key, string $section, string $label ): void {
-        $default = LoginAura_Settings::defaults()[ $key ] ?? 0;
-        $c->add_setting( $this->setting_id( $key ), [
-            'default'           => $default,
-            'sanitize_callback' => 'absint',
-            'transport'         => 'postMessage',
-        ] );
-        $c->add_control( $this->setting_id( $key ), [
-            'label'   => $label,
-            'section' => $section,
-            'type'    => 'number',
-        ] );
-    }
-
-    private function add_checkbox( WP_Customize_Manager $c, string $key, string $section, string $label ): void {
-        $default = LoginAura_Settings::defaults()[ $key ] ?? false;
-        $c->add_setting( $this->setting_id( $key ), [
-            'default'           => $default,
-            'sanitize_callback' => function( $v ) { return (bool) $v; },
-            'transport'         => 'postMessage',
-        ] );
-        $c->add_control( $this->setting_id( $key ), [
-            'label'   => $label,
-            'section' => $section,
-            'type'    => 'checkbox',
-        ] );
-    }
-
-    private function add_select( WP_Customize_Manager $c, string $key, string $section, string $label, array $choices ): void {
-        $default = LoginAura_Settings::defaults()[ $key ] ?? '';
-        $c->add_setting( $this->setting_id( $key ), [
-            'default'           => $default,
-            'sanitize_callback' => 'sanitize_text_field',
-            'transport'         => 'postMessage',
-        ] );
-        $c->add_control( $this->setting_id( $key ), [
-            'label'   => $label,
-            'section' => $section,
-            'type'    => 'select',
-            'choices' => $choices,
-        ] );
-    }
-
-    private function add_image( WP_Customize_Manager $c, string $key, string $section, string $label ): void {
-        $c->add_setting( $this->setting_id( $key ), [
-            'default'           => '',
-            'sanitize_callback' => 'esc_url_raw',
-            'transport'         => 'postMessage',
-        ] );
-        $c->add_control( new WP_Customize_Image_Control( $c, $this->setting_id( $key ), [
-            'label'   => $label,
-            'section' => $section,
-        ] ) );
-    }
-
-    public function preview_js(): void {
-        wp_enqueue_script(
-            'loginaura-customizer-preview',
-            LOGINAURA_URL . 'assets/js/customizer-preview.js',
-            [ 'jquery', 'customize-preview' ],
-            LOGINAURA_VERSION,
-            true
-        );
+        if ( 'color' === $type ) {
+            $c->add_control( new WP_Customize_Color_Control( $c, $id, [ 'label' => $label, 'section' => $section ] ) );
+        } elseif ( 'image' === $type ) {
+            $c->add_control( new WP_Customize_Image_Control( $c, $id, [ 'label' => $label, 'section' => $section ] ) );
+        } else {
+            $control = [ 'label' => $label, 'section' => $section, 'type' => 'cssc' === $type ? 'text' : $type ];
+            if ( 'select' === $type ) {
+                $control['choices'] = $field[3];
+            }
+            $c->add_control( $id, $control );
+        }
     }
 
     public function controls_js(): void {
@@ -303,5 +179,9 @@ class LoginAura_Customizer {
             LOGINAURA_VERSION,
             true
         );
+        wp_localize_script( 'loginaura-customizer-controls', 'LoginAuraPresets', [
+            'option'  => LOGINAURA_SETTINGS,
+            'presets' => LoginAura_Settings::offered_presets(),
+        ] );
     }
 }
