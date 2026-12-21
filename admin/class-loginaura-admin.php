@@ -40,8 +40,7 @@ class LoginAura_Admin {
     }
 
     public function menu(): void {
-        // A lock, drawn as a single path so WordPress can colour it like the other menu icons.
-        $icon = 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="#a7aaad"><path d="M10 1a4 4 0 0 0-4 4v2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-1V5a4 4 0 0 0-4-4Zm-2 6V5a2 2 0 1 1 4 0v2H8Z"/></svg>' );
+        $icon = $this->menu_icon();
         add_menu_page(
             __( 'Login Aura', 'loginaura' ),
             __( 'Login Aura', 'loginaura' ),
@@ -51,6 +50,30 @@ class LoginAura_Admin {
             $icon,
             58
         );
+    }
+
+    /**
+     * The sidebar icon, from assets/menu-icon.svg. WordPress 7.2 and later draw it from the icon registry (so it follows the menu
+     * colours); older versions get the same SVG inline, painted in the default menu grey.
+     */
+    public function menu_icon(): string {
+        static $name = null;
+        if ( null !== $name ) {
+            return $name;
+        }
+        $file = LOGINAURA_DIR . 'assets/menu-icon.svg';
+        $svg  = is_readable( $file ) ? (string) file_get_contents( $file ) : '';
+        if ( '' === $svg ) {
+            return 'dashicons-admin-generic';
+        }
+        if ( function_exists( 'wp_is_valid_icon_name' ) ) {
+            wp_register_icon_collection( 'loginaura', [ 'label' => 'Login Aura', 'public' => false ] );
+            wp_register_icon( 'loginaura/menu', [ 'label' => 'Login Aura', 'content' => $svg ] );
+            $name = 'loginaura/menu';
+            return $name;
+        }
+        $name = 'data:image/svg+xml;base64,' . base64_encode( str_replace( 'currentColor', '#a7aaad', $svg ) );
+        return $name;
     }
 
     public function enqueue( string $hook ): void {
