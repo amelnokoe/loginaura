@@ -1,12 +1,24 @@
 /* Login Aura: settings screen. Uses the Aura family tokens (the same set as Eventry Aura and Booking Aura). */
 
-body.loginaura-screen #wpcontent { background: #f8fafc; }
+/* Login Aura: settings screen.
+   Aura family admin rules (set by Booking Aura): one fixed identity colour per plugin, no mixed hues; a header band
+   in that colour, one tab bar on the band's edge, second-level pills in the page body, soft tinted cards, tilted logo tile.
+   Login Aura's colour is purple. To change it, change the five --la-primary* / --la-deep / --la-canvas values below.
+   Status colours (success, warning, danger) stay the family's. */
+
+body.loginaura-screen, body.loginaura-screen #wpwrap, body.loginaura-screen #wpcontent, body.loginaura-screen #wpbody { background: #faf5ff; }
+body.loginaura-screen #wpcontent { padding-left: 0; }
+body.loginaura-screen #wpbody-content { padding-bottom: 0; }
 body.loginaura-screen #wpfooter { display: none; }
+body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-content > .update-nag { margin: 12px 32px 0; }
 
 .lc-wrap {
-    --la-primary: #4f46e5;
-    --la-primary-hover: #4338ca;
-    --la-primary-light: #eef2ff;
+    --la-primary: #9333ea;
+    --la-primary-hover: #7e22ce;
+    --la-primary-light: #f3e8ff;
+    --la-deep: #3b0764;
+    --la-canvas: #faf5ff;
+    --la-line: rgba(59, 7, 100, .08);
     --la-slate-50: #f8fafc;
     --la-slate-100: #f1f5f9;
     --la-slate-200: #e2e8f0;
@@ -27,9 +39,10 @@ body.loginaura-screen #wpfooter { display: none; }
     --la-radius-lg: 12px;
     --la-radius-xl: 16px;
 
-    max-width: 1100px;
-    margin: 24px auto 96px;
-    padding: 0 20px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    min-height: calc(100vh - 32px);
     box-sizing: border-box;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color: var(--la-slate-600);
@@ -39,42 +52,72 @@ body.loginaura-screen #wpfooter { display: none; }
 .lc-wrap *, .lc-wrap *::before, .lc-wrap *::after { box-sizing: border-box; }
 .lc-wrap [hidden] { display: none !important; }
 .lc-wrap .la-icon { flex: none; vertical-align: middle; }
+.lc-wrap a { color: var(--la-primary-hover); }
 
-/* Header */
-.lc-header {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-    background: #fff; border: 1px solid var(--la-slate-200); border-radius: var(--la-radius-xl);
-    padding: 20px 24px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+/* Header band */
+.lc-hero {
+    position: relative; isolation: isolate; overflow: hidden; color: #fff; padding: 36px 32px 76px;
+    background: radial-gradient(700px 300px at 100% -30%, color-mix(in srgb, var(--la-primary) 55%, transparent), transparent 70%), var(--la-deep);
 }
-.lc-header-left { display: flex; align-items: center; gap: 14px; }
-.lc-logo-mark {
-    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
-    border-radius: 14px; background: var(--la-slate-900); color: #fff;
+.lc-hero-inner { max-width: 1320px; margin: 0 auto; }
+.lc-hero-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.lc-tile {
+    flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 19px; color: #fff;
+    background: linear-gradient(140deg, #c084fc, var(--la-primary) 60%, #6b21a8);
+    box-shadow: 0 16px 34px -8px color-mix(in srgb, var(--la-primary) 90%, transparent), 0 0 0 1px rgba(255, 255, 255, .12), inset 0 1px 0 rgba(255, 255, 255, .4);
+    transform: rotate(-6deg); transition: transform .5s cubic-bezier(.22, 1, .36, 1);
 }
-.lc-title { margin: 0; padding: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--la-slate-900); line-height: 1.2; }
+.lc-hero-top:hover .lc-tile { transform: rotate(3deg) scale(1.05); }
+.lc-hero-text { flex: 1; min-width: 200px; }
+.lc-title { margin: 0; padding: 0; font-size: 26px; font-weight: 750; letter-spacing: -.025em; color: #fff; line-height: 1.2; }
 .lc-version-badge {
-    display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; vertical-align: middle;
-    background: var(--la-slate-100); color: var(--la-slate-600); font-size: 11px; font-weight: 600; letter-spacing: 0;
+    display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; vertical-align: middle;
+    background: rgba(255, 255, 255, .16); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0;
 }
-.lc-sub { margin: 2px 0 0; color: var(--la-slate-500); font-size: 13px; }
+.lc-sub { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .8); }
 .lc-header-right { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Navigation: one tab bar on the band's edge; second-level pills in the body. No overflow-x on desktop: it clips the glow and focus ring. */
+.lc-navwrap { position: relative; z-index: 3; max-width: 1320px; margin: -34px auto 0; padding: 0 32px; }
+.lc-nav { background: #fff; border-radius: 16px; padding: 8px 10px; border: 1px solid var(--la-line); box-shadow: 0 14px 30px -16px rgba(59, 7, 100, .4), 0 2px 6px rgba(59, 7, 100, .06); }
+.lc-nav-groups { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
+.lc-nav-link {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border: 0; border-radius: 11px; background: transparent;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--la-slate-600); white-space: nowrap; cursor: pointer; transition: background .15s, color .15s;
+}
+.lc-nav-link:hover { background: color-mix(in srgb, var(--la-primary) 8%, #fff); color: var(--la-slate-900); }
+.lc-nav-link.is-active { background: var(--la-primary); color: #fff; box-shadow: 0 8px 18px -8px var(--la-primary); }
+.lc-nav-link:focus-visible, .lc-subtab:focus-visible { outline: 2px solid var(--la-primary); outline-offset: 2px; }
+.lc-subnav { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 20px; padding: 0; list-style: none; }
+.lc-subtab {
+    display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 99px; background: #fff; border: 1px solid rgba(59, 7, 100, .14);
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--la-slate-600); cursor: pointer;
+}
+.lc-subtab:hover { border-color: var(--la-primary); color: var(--la-primary-hover); }
+.lc-subtab.active { background: color-mix(in srgb, var(--la-primary) 12%, #fff); border-color: color-mix(in srgb, var(--la-primary) 40%, #fff); color: var(--la-primary-hover); }
+
+/* Body starts 32px below the bar */
+.lc-main { position: relative; z-index: 2; max-width: 1320px; margin: 32px auto 0; padding: 0 32px 96px; }
 
 /* Buttons */
 .lc-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 18px;
-    border: 1px solid transparent; border-radius: var(--la-radius-lg); font: inherit; font-weight: 600; line-height: 1.4;
-    text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s;
+    border: 1px solid transparent; border-radius: 11px; font: inherit; font-weight: 600; line-height: 1.4;
+    text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s;
 }
-.lc-btn:focus-visible, .lc-tab:focus-visible, .lc-toggle-switch:focus-visible, .lc-theme-card:focus-within {
-    outline: 2px solid var(--la-primary); outline-offset: 2px;
-}
-.lc-btn-primary { background: var(--la-primary); color: #fff; }
-.lc-btn-primary:hover { background: var(--la-primary-hover); color: #fff; }
-.lc-btn-primary:disabled { opacity: .7; cursor: default; }
+.lc-btn:focus-visible, .lc-toggle-switch:focus-visible, .lc-theme-card:focus-within { outline: 2px solid var(--la-primary); outline-offset: 2px; }
+.lc-btn-primary { background: var(--la-primary); color: #fff; box-shadow: 0 6px 14px -8px var(--la-primary); }
+.lc-btn-primary:hover { background: var(--la-primary-hover); color: #fff; box-shadow: 0 10px 20px -8px var(--la-primary); }
+.lc-btn-primary:disabled, .lc-btn-light:disabled { opacity: .7; cursor: default; }
 .lc-btn-neutral { background: #fff; color: var(--la-slate-700); border-color: var(--la-control-border); }
 .lc-btn-neutral:hover { background: var(--la-slate-50); color: var(--la-slate-900); }
 .lc-btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 .lc-btn-danger:hover { background: #fee2e2; }
+/* On the band */
+.lc-hero .lc-btn-light { background: #fff; border-color: #fff; color: var(--la-deep); box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .5); }
+.lc-hero .lc-btn-light:hover { background: var(--la-primary-light); }
+.lc-hero .lc-btn-ghost { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .28); color: #fff; }
+.lc-hero .lc-btn-ghost:hover { background: rgba(255, 255, 255, .24); color: #fff; }
 
 /* Notices */
 .lc-notice {
@@ -83,28 +126,16 @@ body.loginaura-screen #wpfooter { display: none; }
 }
 .lc-notice-success { background: var(--la-emerald-50); border-color: #a7f3d0; color: var(--la-emerald-700); }
 .lc-notice-error { background: var(--la-rose-50); border-color: #fecdd3; color: var(--la-rose-700); }
-.lc-notice-info { background: var(--la-primary-light); border-color: #c7d2fe; color: #3730a3; margin-top: 16px; }
-
-/* Tabs */
-.lc-tabs {
-    display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; padding: 6px;
-    background: #fff; border: 1px solid var(--la-slate-200); border-radius: var(--la-radius-xl);
-}
-.lc-tab {
-    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: var(--la-radius-lg);
-    background: transparent; color: var(--la-slate-600); font: inherit; font-weight: 600; cursor: pointer;
-}
-.lc-tab:hover { background: var(--la-slate-100); color: var(--la-slate-900); }
-.lc-tab.active { background: var(--la-primary-light); color: #3730a3; }
+.lc-notice-info { background: var(--la-primary-light); border-color: color-mix(in srgb, var(--la-primary) 30%, #fff); color: var(--la-deep); margin-top: 16px; }
 
 /* Panels and sections */
 .lc-panel { display: none; }
 .lc-panel.active { display: block; }
 .lc-section {
-    background: #fff; border: 1px solid var(--la-slate-200); border-radius: var(--la-radius-xl);
-    padding: 24px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+    background: #fff; border: 1px solid var(--la-line); border-radius: 18px;
+    padding: 26px; margin-bottom: 20px; box-shadow: 0 12px 28px -18px rgba(59, 7, 100, .28), 0 2px 5px rgba(59, 7, 100, .04);
 }
-.lc-section-title { margin: 0 0 6px; padding: 0; font-size: 16px; font-weight: 700; color: var(--la-slate-900); }
+.lc-section-title { margin: 0 0 6px; padding: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; color: var(--la-slate-900); }
 .lc-section-desc { margin: 0 0 18px; color: var(--la-slate-500); max-width: 70ch; }
 .lc-empty { margin: 0; padding: 18px; border: 1px dashed var(--la-slate-300); border-radius: var(--la-radius-lg); color: var(--la-slate-500); text-align: center; }
 
@@ -130,7 +161,7 @@ body.loginaura-screen #wpfooter { display: none; }
 .lc-wrap .wp-picker-container input[type="text"].wp-color-picker { width: 96px; min-height: 42px; }
 
 /* Switches */
-.lc-toggles { border: 1px solid var(--la-slate-200); border-radius: var(--la-radius-lg); margin-bottom: 16px; }
+.lc-toggles { border: 1px solid var(--la-line); border-radius: var(--la-radius-lg); margin-bottom: 16px; }
 .lc-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-bottom: 1px solid var(--la-slate-100); }
 .lc-toggle-row:last-child { border-bottom: 0; }
 .lc-toggle-info { display: flex; flex-direction: column; gap: 2px; }
@@ -151,7 +182,7 @@ body.loginaura-screen #wpfooter { display: none; }
 /* Theme cards */
 .lc-theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
 .lc-theme-card {
-    display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--la-slate-200);
+    display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--la-line);
     border-radius: var(--la-radius-xl); background: #fff; cursor: pointer; transition: border-color .15s, box-shadow .15s;
 }
 .lc-theme-card:hover { border-color: var(--la-slate-300); }
@@ -168,8 +199,8 @@ body.loginaura-screen #wpfooter { display: none; }
 .lc-preview-card i { display: block; border-radius: 4px; }
 .lc-preview-logo { width: 28px; height: 8px; margin: 0 auto 2px; background: #cbd5e1; }
 .lc-preview-field { height: 9px; border: 1px solid #94a3b8; background: transparent; }
-.lc-preview-btn { height: 11px; margin-top: 2px; background: #4f46e5; }
-.lc-preview-dark .lc-preview-btn { background: #818cf8; }
+.lc-preview-btn { height: 11px; margin-top: 2px; background: #9333ea; }
+.lc-preview-dark .lc-preview-btn { background: #c084fc; }
 .lc-preview-minimal .lc-preview-btn { background: #0f172a; }
 .lc-theme-info { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--la-slate-500); }
 .lc-theme-info strong { font-size: 14px; color: var(--la-slate-900); }
@@ -194,19 +225,29 @@ body.loginaura-screen #wpfooter { display: none; }
 /* Save bar */
 .lc-save-bar {
     position: fixed; right: 24px; bottom: 20px; z-index: 50; display: flex; align-items: center; gap: 14px;
-    padding: 10px 12px 10px 18px; background: #fff; border: 1px solid var(--la-slate-200); border-radius: var(--la-radius-xl);
-    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, .25);
+    padding: 10px 12px 10px 18px; background: #fff; border: 1px solid var(--la-line); border-radius: var(--la-radius-xl);
+    box-shadow: 0 14px 30px -16px rgba(59, 7, 100, .45), 0 2px 6px rgba(59, 7, 100, .06);
 }
 #lc-unsaved { display: inline-flex; align-items: center; gap: 8px; color: var(--la-amber-700); font-weight: 600; font-size: 13px; }
 .lc-footer-credit { margin: 28px 0 0; text-align: center; font-size: 12px; color: var(--la-slate-500); }
 .lc-footer-credit a { color: var(--la-slate-600); }
 
 @media (max-width: 782px) {
-    .lc-wrap { padding: 0 12px; }
-    .lc-header { padding: 16px; }
+    .lc-hero { padding: 20px 16px 64px; }
+    .lc-navwrap { padding: 0 14px; }
+    .lc-nav-groups { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .lc-nav-groups::-webkit-scrollbar { display: none; }
+    .lc-main { padding: 0 14px 96px; }
+    .lc-title { font-size: 22px; }
+    .lc-tile { width: 48px; height: 48px; border-radius: 15px; }
     .lc-section { padding: 18px; }
+    .lc-subnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .lc-subtab { white-space: nowrap; }
+    .lc-header-right { width: 100%; }
     .lc-save-bar { left: 12px; right: 12px; justify-content: space-between; }
 }
+@media (pointer: coarse) { .lc-btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) {
     .lc-wrap * { transition: none !important; }
+    .lc-tile { transform: none; }
 }

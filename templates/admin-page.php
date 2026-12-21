@@ -8,45 +8,68 @@ defined( 'ABSPATH' ) || exit;
 
 $s     = loginaura()->all();
 $icon  = [ 'LoginAura_Icons', 'render' ];
-$tabs  = [
-    'theme'     => [ __( 'Theme', 'loginaura' ),       'palette' ],
-    'logo'      => [ __( 'Logo and text', 'loginaura' ), 'image' ],
-    'colors'    => [ __( 'Colours', 'loginaura' ),     'sliders' ],
-    'form'      => [ __( 'Form', 'loginaura' ),        'layout' ],
-    'redirects' => [ __( 'Redirects', 'loginaura' ),   'corner-up-right' ],
-    'magic'     => [ __( 'Email link', 'loginaura' ),  'mail' ],
-    'security'  => [ __( 'Security', 'loginaura' ),    'shield-check' ],
-    'css'       => [ __( 'Custom CSS', 'loginaura' ),  'code' ],
-    'addons'    => [ __( 'Add-ons', 'loginaura' ),     'puzzle' ],
-    'advanced'  => [ __( 'Advanced', 'loginaura' ),    'wrench' ],
+$groups = [
+    'look'     => [ __( 'Appearance', 'loginaura' ), 'palette', [
+        'theme'  => __( 'Theme', 'loginaura' ),
+        'logo'   => __( 'Logo and text', 'loginaura' ),
+        'colors' => __( 'Colours', 'loginaura' ),
+        'css'    => __( 'Custom CSS', 'loginaura' ),
+    ] ],
+    'signin'   => [ __( 'Sign-in', 'loginaura' ), 'lock', [
+        'form'      => __( 'Form', 'loginaura' ),
+        'redirects' => __( 'Redirects', 'loginaura' ),
+        'magic'     => __( 'Email link', 'loginaura' ),
+        'security'  => __( 'Security', 'loginaura' ),
+    ] ],
+    'addons'   => [ __( 'Add-ons', 'loginaura' ), 'puzzle', [ 'addons' => __( 'Add-ons', 'loginaura' ) ] ],
+    'advanced' => [ __( 'Advanced', 'loginaura' ), 'wrench', [ 'advanced' => __( 'Advanced', 'loginaura' ) ] ],
 ];
+$group_of = [];
+foreach ( $groups as $group_key => $group ) {
+    foreach ( $group[2] as $panel_key => $panel_label ) {
+        $group_of[ $panel_key ] = $group_key;
+    }
+}
 ?>
-<div class="lc-wrap">
+<div class="lc-wrap lc-app">
 
-    <header class="lc-header">
-        <div class="lc-header-left">
-            <span class="lc-logo-mark"><?php $icon( 'lock', 22 ); ?></span>
-            <div>
-                <h1 class="lc-title">
-                    <?php esc_html_e( 'Login Aura', 'loginaura' ); ?>
-                    <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span>
-                </h1>
+    <header class="lc-hero"><div class="lc-hero-inner">
+        <div class="lc-hero-top">
+            <span class="lc-tile" aria-hidden="true"><?php $icon( 'lock', 26 ); ?></span>
+            <div class="lc-hero-text">
+                <h1 class="lc-title"><?php esc_html_e( 'Login Aura', 'loginaura' ); ?> <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span></h1>
                 <p class="lc-sub"><?php esc_html_e( 'Make your login page look like your site.', 'loginaura' ); ?></p>
             </div>
+            <div class="lc-header-right">
+                <a href="<?php echo esc_url( wp_login_url() ); ?>" target="_blank" rel="noopener" class="lc-btn lc-btn-ghost">
+                    <?php $icon( 'eye', 16 ); ?><span><?php esc_html_e( 'View login page', 'loginaura' ); ?></span>
+                </a>
+                <a href="<?php echo esc_url( LoginAura_Admin::customizer_url() ); ?>" class="lc-btn lc-btn-ghost">
+                    <?php $icon( 'palette', 16 ); ?><span><?php esc_html_e( 'Live preview', 'loginaura' ); ?></span>
+                </a>
+                <button type="button" id="lc-save" class="lc-btn lc-btn-light">
+                    <span class="lc-btn-text"><?php esc_html_e( 'Save changes', 'loginaura' ); ?></span>
+                    <span class="lc-btn-loading" hidden><?php esc_html_e( 'Saving…', 'loginaura' ); ?></span>
+                </button>
+            </div>
         </div>
-        <div class="lc-header-right">
-            <a href="<?php echo esc_url( wp_login_url() ); ?>" target="_blank" rel="noopener" class="lc-btn lc-btn-neutral">
-                <?php $icon( 'eye', 16 ); ?><span><?php esc_html_e( 'View login page', 'loginaura' ); ?></span>
-            </a>
-            <a href="<?php echo esc_url( LoginAura_Admin::customizer_url() ); ?>" class="lc-btn lc-btn-neutral">
-                <?php $icon( 'palette', 16 ); ?><span><?php esc_html_e( 'Live preview', 'loginaura' ); ?></span>
-            </a>
-            <button type="button" id="lc-save" class="lc-btn lc-btn-primary">
-                <span class="lc-btn-text"><?php esc_html_e( 'Save changes', 'loginaura' ); ?></span>
-                <span class="lc-btn-loading" hidden><?php esc_html_e( 'Saving…', 'loginaura' ); ?></span>
-            </button>
-        </div>
-    </header>
+    </div></header>
+
+    <div class="lc-navwrap">
+        <nav class="lc-nav" aria-label="<?php esc_attr_e( 'Login Aura', 'loginaura' ); ?>">
+            <ul class="lc-nav-groups">
+                <?php foreach ( $groups as $group_key => $group ) : $first = (string) array_key_first( $group[2] ); ?>
+                    <li><button type="button" class="lc-nav-link<?php echo 'look' === $group_key ? ' is-active' : ''; ?>"
+                        data-group="<?php echo esc_attr( $group_key ); ?>" data-tab="<?php echo esc_attr( $first ); ?>"
+                        aria-current="<?php echo 'look' === $group_key ? 'page' : 'false'; ?>">
+                        <?php $icon( $group[1], 18 ); ?><span><?php echo esc_html( $group[0] ); ?></span>
+                    </button></li>
+                <?php endforeach; ?>
+            </ul>
+        </nav>
+    </div>
+
+    <main class="lc-main">
 
     <div id="lc-saved-notice" class="lc-notice lc-notice-success" role="status" hidden>
         <?php $icon( 'check-circle', 18 ); ?><span><?php esc_html_e( 'Settings saved.', 'loginaura' ); ?></span>
@@ -55,20 +78,19 @@ $tabs  = [
         <?php $icon( 'alert-triangle', 18 ); ?><span></span>
     </div>
 
-    <nav class="lc-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Settings sections', 'loginaura' ); ?>">
-        <?php foreach ( $tabs as $tab_key => $tab ) : ?>
-            <button type="button" role="tab" class="lc-tab<?php echo 'theme' === $tab_key ? ' active' : ''; ?>"
-                id="lc-tabbtn-<?php echo esc_attr( $tab_key ); ?>" data-tab="<?php echo esc_attr( $tab_key ); ?>"
-                aria-selected="<?php echo 'theme' === $tab_key ? 'true' : 'false'; ?>" aria-controls="lc-tab-<?php echo esc_attr( $tab_key ); ?>">
-                <?php $icon( $tab[1], 16 ); ?><span><?php echo esc_html( $tab[0] ); ?></span>
-            </button>
-        <?php endforeach; ?>
-    </nav>
+    <?php foreach ( $groups as $group_key => $group ) : if ( count( $group[2] ) < 2 ) { continue; } ?>
+        <ul class="lc-subnav" data-group="<?php echo esc_attr( $group_key ); ?>"<?php echo 'look' === $group_key ? '' : ' hidden'; ?>>
+            <?php foreach ( $group[2] as $panel_key => $panel_label ) : ?>
+                <li><button type="button" class="lc-subtab<?php echo 'theme' === $panel_key ? ' active' : ''; ?>" data-tab="<?php echo esc_attr( $panel_key ); ?>"
+                    aria-selected="<?php echo 'theme' === $panel_key ? 'true' : 'false'; ?>"><?php echo esc_html( $panel_label ); ?></button></li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endforeach; ?>
 
     <form id="lc-form">
 
     <!-- Theme -->
-    <section class="lc-panel active" id="lc-tab-theme" role="tabpanel" aria-labelledby="lc-tabbtn-theme">
+    <section class="lc-panel active" id="lc-tab-theme" data-group="<?php echo esc_attr( $group_of['theme'] ); ?>">
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Choose a theme', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'A theme fills in the colours for you. Change anything afterwards in the other tabs.', 'loginaura' ); ?></p>
@@ -109,7 +131,7 @@ $tabs  = [
     </section>
 
     <!-- Logo and text -->
-    <section class="lc-panel" id="lc-tab-logo" role="tabpanel" aria-labelledby="lc-tabbtn-logo" hidden>
+    <section class="lc-panel" id="lc-tab-logo" data-group="<?php echo esc_attr( $group_of['logo'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Logo', 'loginaura' ); ?></h2>
             <div class="lc-logo-upload-area">
@@ -150,7 +172,7 @@ $tabs  = [
     </section>
 
     <!-- Colours -->
-    <section class="lc-panel" id="lc-tab-colors" role="tabpanel" aria-labelledby="lc-tabbtn-colors" hidden>
+    <section class="lc-panel" id="lc-tab-colors" data-group="<?php echo esc_attr( $group_of['colors'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Background', 'loginaura' ); ?></h2>
             <div class="lc-field"><label for="lc-bg-type"><?php esc_html_e( 'Type', 'loginaura' ); ?></label>
@@ -236,7 +258,7 @@ $tabs  = [
     </section>
 
     <!-- Form -->
-    <section class="lc-panel" id="lc-tab-form" role="tabpanel" aria-labelledby="lc-tabbtn-form" hidden>
+    <section class="lc-panel" id="lc-tab-form" data-group="<?php echo esc_attr( $group_of['form'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'What the form shows', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'These hide the link on the page. They do not turn the feature off: registration, for example, is controlled in Settings > General.', 'loginaura' ); ?></p>
@@ -268,7 +290,7 @@ $tabs  = [
     </section>
 
     <!-- Redirects -->
-    <section class="lc-panel" id="lc-tab-redirects" role="tabpanel" aria-labelledby="lc-tabbtn-redirects" hidden>
+    <section class="lc-panel" id="lc-tab-redirects" data-group="<?php echo esc_attr( $group_of['redirects'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'After login', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'Leave a box empty to use the WordPress default. A role’s page wins over the page for everyone. If someone was sent to the login page from a link, they go back to that link instead.', 'loginaura' ); ?></p>
@@ -293,7 +315,7 @@ $tabs  = [
     </section>
 
     <!-- Email link -->
-    <section class="lc-panel" id="lc-tab-magic" role="tabpanel" aria-labelledby="lc-tabbtn-magic" hidden>
+    <section class="lc-panel" id="lc-tab-magic" data-group="<?php echo esc_attr( $group_of['magic'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Sign in with an email link', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'People can ask for a one-time link instead of typing a password. The link works once and expires after 10 minutes. The page gives the same answer whether or not the address has an account, and requests are limited so the form cannot be used to flood an inbox.', 'loginaura' ); ?></p>
@@ -305,7 +327,7 @@ $tabs  = [
     </section>
 
     <!-- Security -->
-    <section class="lc-panel" id="lc-tab-security" role="tabpanel" aria-labelledby="lc-tabbtn-security" hidden>
+    <section class="lc-panel" id="lc-tab-security" data-group="<?php echo esc_attr( $group_of['security'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Limit failed sign-ins', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'After too many wrong attempts from one address, sign-in from that address is paused for a while.', 'loginaura' ); ?></p>
@@ -334,7 +356,7 @@ $tabs  = [
     </section>
 
     <!-- Custom CSS -->
-    <section class="lc-panel" id="lc-tab-css" role="tabpanel" aria-labelledby="lc-tabbtn-css" hidden>
+    <section class="lc-panel" id="lc-tab-css" data-group="<?php echo esc_attr( $group_of['css'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Custom CSS', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'Added after Login Aura’s own styles, on the login page only, so your rules win.', 'loginaura' ); ?></p>
@@ -344,7 +366,7 @@ $tabs  = [
     </section>
 
     <!-- Add-ons -->
-    <section class="lc-panel" id="lc-tab-addons" role="tabpanel" aria-labelledby="lc-tabbtn-addons" hidden>
+    <section class="lc-panel" id="lc-tab-addons" data-group="<?php echo esc_attr( $group_of['addons'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Add-ons', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'Add-ons are separate plugins that build on Login Aura. Each one has its own licence key. Login Aura itself is free and needs no key.', 'loginaura' ); ?></p>
@@ -388,7 +410,7 @@ $tabs  = [
     </section>
 
     <!-- Advanced -->
-    <section class="lc-panel" id="lc-tab-advanced" role="tabpanel" aria-labelledby="lc-tabbtn-advanced" hidden>
+    <section class="lc-panel" id="lc-tab-advanced" data-group="<?php echo esc_attr( $group_of['advanced'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Uninstall', 'loginaura' ); ?></h2>
             <div class="lc-toggles"><?php $this->toggle( 'remove_on_uninstall', __( 'Delete all settings when the plugin is deleted', 'loginaura' ), __( 'Your settings are kept when you only deactivate it.', 'loginaura' ), $s ); ?></div>
@@ -402,6 +424,12 @@ $tabs  = [
 
     </form>
 
+    <p class="lc-footer-credit">
+        <?php esc_html_e( 'Login Aura, a product of', 'loginaura' ); ?>
+        <a href="https://afficashpay.com" target="_blank" rel="noopener">Veyron Holdings Group</a>
+    </p>
+    </main>
+
     <div class="lc-save-bar">
         <span id="lc-unsaved" hidden><?php $icon( 'info', 16 ); ?><span><?php esc_html_e( 'You have unsaved changes.', 'loginaura' ); ?></span></span>
         <button type="button" id="lc-save-bottom" class="lc-btn lc-btn-primary">
@@ -410,8 +438,4 @@ $tabs  = [
         </button>
     </div>
 
-    <p class="lc-footer-credit">
-        <?php esc_html_e( 'Login Aura, a product of', 'loginaura' ); ?>
-        <a href="https://afficashpay.com" target="_blank" rel="noopener">Veyron Holdings Group</a>
-    </p>
 </div>

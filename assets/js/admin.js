@@ -10,18 +10,29 @@
 
     $form.on('submit', function (e) { e.preventDefault(); });
 
-    // ── Tabs ──
+    // ── Navigation: groups in the bar, panels in the pills ──
     function openTab(tab) {
-        $('.lc-tab').removeClass('active').attr('aria-selected', 'false');
-        $('.lc-tab[data-tab="' + tab + '"]').addClass('active').attr('aria-selected', 'true');
+        var $panel = $('#lc-tab-' + tab);
+        if (!$panel.length) { return; }
+        var group = $panel.data('group');
         $('.lc-panel').removeClass('active').prop('hidden', true);
-        $('#lc-tab-' + tab).addClass('active').prop('hidden', false);
+        $panel.addClass('active').prop('hidden', false);
+        $('.lc-nav-link').removeClass('is-active').attr('aria-current', 'false');
+        $('.lc-nav-link[data-group="' + group + '"]').addClass('is-active').attr('aria-current', 'page');
+        $('.lc-subnav').prop('hidden', true);
+        $('.lc-subnav[data-group="' + group + '"]').prop('hidden', false);
+        $('.lc-subtab').removeClass('active').attr('aria-selected', 'false');
+        $('.lc-subtab[data-tab="' + tab + '"]').addClass('active').attr('aria-selected', 'true');
     }
-    $('.lc-tab').on('click', function () { openTab($(this).data('tab')); });
-    $('.lc-tab').on('keydown', function (e) {
-        var $tabs = $('.lc-tab'), i = $tabs.index(this);
-        if (e.key === 'ArrowRight') { $tabs.eq((i + 1) % $tabs.length).focus().click(); e.preventDefault(); }
-        if (e.key === 'ArrowLeft')  { $tabs.eq((i - 1 + $tabs.length) % $tabs.length).focus().click(); e.preventDefault(); }
+    var lastTab = {}; // remember the panel last open in each group
+    $('.lc-nav-link').on('click', function () {
+        var group = $(this).data('group');
+        openTab(lastTab[group] || $(this).data('tab'));
+    });
+    $('.lc-subtab').on('click', function () {
+        var tab = $(this).data('tab');
+        lastTab[$('#lc-tab-' + tab).data('group')] = tab;
+        openTab(tab);
     });
 
     // ── Colour pickers ──
