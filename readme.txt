@@ -125,7 +125,7 @@ No. Your saved look stays exactly as it was. The new Aura theme is the starting 
 * New: an Aura theme (the default for new installs), a redesigned Dark theme, and a Minimal theme with readable contrast.
 * New: a setup guide that opens after you activate the plugin: pick a look, add your logo, turn on protection, with a live preview.
 * New: the settings screen is organised into Overview, Design, Sign-in, Security, Add-ons and Tools, with a live preview of your real login page (including changes you have not saved) beside Overview and Design.
-* New: light and dark mode on the settings screen and setup guide. It follows your device until you use the sun and moon switch; your choice is remembered in your browser.
+* New: light and dark mode on the settings screen and setup guide. It follows your device; the sun and moon switch overrides it until your device setting changes.
 * Changed: the WordPress Customizer panel is gone. The same settings, with a more exact preview, are in the settings screen. Saved settings are not affected.
 * New: redirects for every role on your site, not only four.
 * New: choose which header carries the visitor's address, for sites behind a proxy or CDN.
@@ -145,6 +145,10 @@ No. Your saved look stays exactly as it was. The new Aura theme is the starting 
 * Changed: the "Login page by Login Aura" link is off by default.
 * Changed: the plugin no longer bundles fonts or screenshots, so it is much smaller.
 * Added: translatable text throughout, and groundwork for paid add-ons that are licensed separately. Login Aura itself stays free and makes no licence checks.
+* Added: a booking link on the login page when Booking Aura is active, with its own switch.
+* Added: a What's new tab, and an Add-ons tab that turns installed add-ons on and off.
+* Fixed: tabs sit in the middle of their bar, and faint text and borders are easier to see in light and dark mode.
+* Changed: "Delete all data on uninstall" (off by default) now also removes attempt counts, pauses and other temporary data, on every site of a network.
 
 = 1.2.0 =
 * New: sign in with an email link.

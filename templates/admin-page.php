@@ -24,7 +24,13 @@ $groups = [
     'security' => [ __( 'Security', 'loginaura' ), 'shield-check', [ 'security' => __( 'Security', 'loginaura' ) ] ],
     'addons'   => [ __( 'Add-ons', 'loginaura' ), 'puzzle', [ 'addons' => __( 'Add-ons', 'loginaura' ) ] ],
     'tools'    => [ __( 'Tools', 'loginaura' ), 'wrench', [ 'tools' => __( 'Tools', 'loginaura' ) ] ],
+    'whatsnew' => [ __( "What's new", 'loginaura' ), 'sparkle', [ 'changelog' => __( "What's new", 'loginaura' ) ] ],
 ];
+// The Add-ons tab appears once an add-on is installed.
+$installed_addons = LoginAura_Admin::installed_addons();
+if ( ! $installed_addons && ! LoginAura_Addon_License::registered() ) {
+    unset( $groups['addons'] );
+}
 
 // Plain-language summary for the Overview panel.
 $theme_names = [ 'aura' => __( 'Aura', 'loginaura' ), 'dark' => __( 'Dark', 'loginaura' ), 'minimal' => __( 'Minimal', 'loginaura' ), 'custom' => __( 'Custom', 'loginaura' ) ];
@@ -66,10 +72,12 @@ foreach ( $groups as $group_key => $group ) {
 
     <header class="lc-hero"><div class="lc-hero-inner">
         <div class="lc-hero-top">
-            <span class="lc-tile" aria-hidden="true"><?php $icon( 'lock', 26 ); ?></span>
-            <div class="lc-hero-text">
-                <h1 class="lc-title"><?php echo esc_html( LoginAura_Admin::screen_name() ); ?> <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span></h1>
-                <p class="lc-sub"><?php esc_html_e( 'Make your login page look like your site.', 'loginaura' ); ?></p>
+            <div class="lc-brand">
+                <span class="lc-tile" aria-hidden="true"><?php $icon( 'lock', 26 ); ?></span>
+                <div class="lc-hero-text">
+                    <h1 class="lc-title"><?php echo esc_html( LoginAura_Admin::screen_name() ); ?> <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span></h1>
+                    <p class="lc-sub"><?php esc_html_e( 'Make your login page look like your site.', 'loginaura' ); ?></p>
+                </div>
             </div>
             <div class="lc-header-right">
                 <button type="button" class="lc-theme-switch" data-theme-toggle aria-label="<?php esc_attr_e( 'Switch between light and dark', 'loginaura' ); ?>" title="<?php esc_attr_e( 'Switch between light and dark', 'loginaura' ); ?>"><?php $icon( 'moon', 18 ); ?><?php $icon( 'sun', 18 ); ?></button>
@@ -447,16 +455,36 @@ foreach ( $groups as $group_key => $group ) {
         </div>
     </section>
 
-    <section class="lc-panel" id="lc-tab-addons" data-group="<?php echo esc_attr( $group_of['addons'] ); ?>" hidden>
+    <?php if ( isset( $groups['addons'] ) ) : ?>
+    <section class="lc-panel lc-no-save" id="lc-tab-addons" data-group="<?php echo esc_attr( $group_of['addons'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Add-ons', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'Add-ons are separate plugins that build on Login Aura. Each one has its own licence key. Login Aura itself is free and needs no key.', 'loginaura' ); ?></p>
             <?php
             $addons = LoginAura_Addon_License::registered();
-            if ( ! $addons ) :
+            ?>
+            <?php if ( $installed_addons ) : ?><div class="lc-addon-grid"><?php endif; ?>
+            <?php
+            foreach ( $installed_addons as $addon_file => $plugin ) :
+                $network = is_multisite() && is_plugin_active_for_network( $addon_file );
+                $active  = is_plugin_active( $addon_file );
+                $verb    = $active ? 'deactivate' : 'activate';
                 ?>
-                <p class="lc-empty"><?php esc_html_e( 'No add-ons are installed.', 'loginaura' ); ?></p>
-            <?php else : foreach ( $addons as $addon_slug => $addon ) :
+                <div class="lc-addon">
+                    <div class="lc-addon-head">
+                        <span><strong><?php echo esc_html( $plugin['Name'] ); ?></strong> <span class="lc-hint"><?php echo esc_html( $plugin['Version'] ); ?></span></span>
+                        <span class="lc-pill lc-pill-<?php echo $active ? 'active' : 'off'; ?>"><?php echo $network ? esc_html__( 'Network active', 'loginaura' ) : ( $active ? esc_html__( 'Active', 'loginaura' ) : esc_html__( 'Inactive', 'loginaura' ) ); ?></span>
+                    </div>
+                    <?php if ( ! $network && current_user_can( $verb . '_plugin', $addon_file ) ) : ?>
+                        <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( wp_nonce_url( admin_url( 'plugins.php?action=' . $verb . '&plugin=' . rawurlencode( $addon_file ) ), $verb . '-plugin_' . $addon_file ) ); ?>"><?php echo $active ? esc_html__( 'Deactivate', 'loginaura' ) : esc_html__( 'Activate', 'loginaura' ); ?></a>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+            <?php if ( $installed_addons ) : ?></div><?php endif; ?>
+            <?php if ( $addons ) : ?>
+                <h3 class="lc-guide-sub"><?php esc_html_e( 'Licences', 'loginaura' ); ?></h3>
+            <?php endif; ?>
+            <?php foreach ( $addons as $addon_slug => $addon ) :
                 $client  = LoginAura_Addon_License::client( $addon_slug );
                 $status  = $client ? (array) $client->status() : [];
                 $keyword = LoginAura_Addon_License::status_of( $addon_slug );
@@ -486,9 +514,10 @@ foreach ( $groups as $group_key => $group ) {
                         <?php endif; ?>
                     </form>
                 </div>
-            <?php endforeach; endif; ?>
+            <?php endforeach; ?>
         </div>
     </section>
+    <?php endif; ?>
 
     <section class="lc-panel" id="lc-tab-tools" data-group="<?php echo esc_attr( $group_of['tools'] ); ?>" hidden>
         <div class="lc-section">
@@ -504,12 +533,29 @@ foreach ( $groups as $group_key => $group ) {
         <?php endif; ?>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Uninstall', 'loginaura' ); ?></h2>
-            <div class="lc-toggles"><?php $this->toggle( 'remove_on_uninstall', __( 'Delete all settings when the plugin is deleted', 'loginaura' ), __( 'Your settings are kept when you only deactivate it.', 'loginaura' ), $s ); ?></div>
+            <div class="lc-toggles"><?php $this->toggle( 'remove_on_uninstall', __( 'Delete all data on uninstall', 'loginaura' ), __( 'When you delete the plugin, this also removes its settings, sign-in attempt counts and unused email links. Off keeps them. Deactivating never removes anything.', 'loginaura' ), $s ); ?></div>
         </div>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Reset', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'Put every setting back to the Aura defaults.', 'loginaura' ); ?></p>
             <button type="button" id="lc-reset" class="lc-btn lc-btn-danger"><?php $icon( 'refresh-cw', 16 ); ?><span><?php esc_html_e( 'Reset to defaults', 'loginaura' ); ?></span></button>
+        </div>
+    </section>
+
+    <section class="lc-panel lc-no-save" id="lc-tab-changelog" data-group="<?php echo esc_attr( $group_of['changelog'] ); ?>" hidden>
+        <?php foreach ( LoginAura_Changelog::releases() as $version => $lines ) : ?>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php echo esc_html( sprintf( /* translators: %s: version number */ __( 'Version %s', 'loginaura' ), $version ) ); ?></h2>
+            <ul class="lc-changes">
+                <?php foreach ( $lines as $line ) : ?>
+                <li><?php echo esc_html( $line ); ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+        <?php endforeach; ?>
+        <div class="lc-section">
+            <p class="lc-section-desc"><?php esc_html_e( 'The full details of every release are on the Login Aura page on our website.', 'loginaura' ); ?></p>
+            <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( LoginAura_Changelog::URL ); ?>" target="_blank" rel="noopener"><?php $icon( 'eye', 16 ); ?><span><?php esc_html_e( 'Read the full details', 'loginaura' ); ?></span></a>
         </div>
     </section>
 

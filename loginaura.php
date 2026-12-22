@@ -27,6 +27,7 @@ require_once LOGINAURA_DIR . 'includes/aura/functions.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-settings.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-sign-in.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-bridges.php';
+require_once LOGINAURA_DIR . 'includes/class-loginaura-changelog.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-icons.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-login.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-redirects.php';

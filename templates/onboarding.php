@@ -34,10 +34,12 @@ $accent_now = (string) $s['accent_color'];
 
     <header class="lc-hero"><div class="lc-hero-inner">
         <div class="lc-hero-top">
-            <span class="lc-tile" aria-hidden="true"><?php $icon( 'lock', 26 ); ?></span>
-            <div class="lc-hero-text">
-                <h1 class="lc-title"><?php esc_html_e( 'Set up Login Aura', 'loginaura' ); ?></h1>
-                <p class="lc-sub"><?php esc_html_e( 'Four quick steps, about two minutes. Skip anything and change it later in Settings.', 'loginaura' ); ?></p>
+            <div class="lc-brand">
+                <span class="lc-tile" aria-hidden="true"><?php $icon( 'lock', 26 ); ?></span>
+                <div class="lc-hero-text">
+                    <h1 class="lc-title"><?php esc_html_e( 'Set up Login Aura', 'loginaura' ); ?></h1>
+                    <p class="lc-sub"><?php esc_html_e( 'Four quick steps, about two minutes. Skip anything and change it later in Settings.', 'loginaura' ); ?></p>
+                </div>
             </div>
             <div class="lc-header-right">
                 <button type="button" class="lc-theme-switch" data-theme-toggle aria-label="<?php esc_attr_e( 'Switch between light and dark', 'loginaura' ); ?>" title="<?php esc_attr_e( 'Switch between light and dark', 'loginaura' ); ?>"><?php $icon( 'moon', 18 ); ?><?php $icon( 'sun', 18 ); ?></button>

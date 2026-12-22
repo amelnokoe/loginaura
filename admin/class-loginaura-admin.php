@@ -120,21 +120,30 @@ class LoginAura_Admin {
     }
 
     /**
-     * Follows the device until the switch is used, then remembers the choice in this browser (localStorage).
+     * Follows the device. The switch overrides it only while the device setting stays as it was (kept in localStorage).
      * Sets data-loginaura-theme on <html>; the CSS does the rest.
      */
     public static function theme_script(): string {
         return "(function(){var k='loginaura-theme',q=window.matchMedia('(prefers-color-scheme: dark)'),r=document.documentElement;"
-            . "function saved(){try{return localStorage.getItem(k)}catch(e){return null}}"
-            . "function paint(t){r.setAttribute('data-loginaura-theme',t||saved()||(q.matches?'dark':'light'))}"
+            . "function sys(){return q.matches?'dark':'light'}"
+            . "function saved(){try{var v=(localStorage.getItem(k)||'').split('@');return v[1]===sys()?v[0]:null}catch(e){return null}}"
+            . "function paint(t){r.setAttribute('data-loginaura-theme',t||saved()||sys())}"
             . "paint();if(q.addEventListener){q.addEventListener('change',function(){paint()})}"
             . "document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('[data-theme-toggle]')){return}"
-            . "var t='dark'===r.getAttribute('data-loginaura-theme')?'light':'dark';try{localStorage.setItem(k,t)}catch(x){}paint(t)})})();";
+            . "var t='dark'===r.getAttribute('data-loginaura-theme')?'light':'dark';try{if(t===sys()){localStorage.removeItem(k)}else{localStorage.setItem(k,t+'@'+sys())}}catch(x){}paint(t)})})();";
     }
 
     // ── Setup guide ──
     public static function is_guide(): bool {
         return isset( $_GET['guide'] ) && current_user_can( 'manage_options' ); // phpcs:ignore WordPress.Security.NonceVerification -- only chooses which screen to draw.
+    }
+
+    /** Installed plugins that say they need Login Aura, active or not. */
+    public static function installed_addons(): array {
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        return array_filter( get_plugins(), static function ( $plugin ): bool {
+            return in_array( 'loginaura', array_map( 'trim', explode( ',', (string) ( $plugin['RequiresPlugins'] ?? '' ) ) ), true );
+        } );
     }
 
     public static function guide_url(): string {
