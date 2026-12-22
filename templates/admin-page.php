@@ -23,7 +23,10 @@ $groups = [
     ] ],
     'security' => [ __( 'Security', 'loginaura' ), 'shield-check', [ 'security' => __( 'Security', 'loginaura' ) ] ],
     'addons'   => [ __( 'Add-ons', 'loginaura' ), 'puzzle', [ 'addons' => __( 'Add-ons', 'loginaura' ) ] ],
-    'tools'    => [ __( 'Tools', 'loginaura' ), 'wrench', [ 'tools' => __( 'Tools', 'loginaura' ) ] ],
+    'tools'    => [ __( 'Tools', 'loginaura' ), 'wrench', [
+        'tools'     => __( 'Tools', 'loginaura' ),
+        'changelog' => __( 'Changelog', 'loginaura' ),
+    ] ],
 ];
 
 // Plain-language summary for the Overview panel.
@@ -504,12 +507,29 @@ foreach ( $groups as $group_key => $group ) {
         <?php endif; ?>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Uninstall', 'loginaura' ); ?></h2>
-            <div class="lc-toggles"><?php $this->toggle( 'remove_on_uninstall', __( 'Delete all settings when the plugin is deleted', 'loginaura' ), __( 'Your settings are kept when you only deactivate it.', 'loginaura' ), $s ); ?></div>
+            <div class="lc-toggles"><?php $this->toggle( 'remove_on_uninstall', __( 'Delete all data on uninstall', 'loginaura' ), __( 'When you delete the plugin, this also removes its settings, sign-in attempt counts and unused email links. Off keeps them. Deactivating never removes anything.', 'loginaura' ), $s ); ?></div>
         </div>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Reset', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'Put every setting back to the Aura defaults.', 'loginaura' ); ?></p>
             <button type="button" id="lc-reset" class="lc-btn lc-btn-danger"><?php $icon( 'refresh-cw', 16 ); ?><span><?php esc_html_e( 'Reset to defaults', 'loginaura' ); ?></span></button>
+        </div>
+    </section>
+
+    <section class="lc-panel lc-no-save" id="lc-tab-changelog" data-group="<?php echo esc_attr( $group_of['changelog'] ); ?>" hidden>
+        <?php foreach ( LoginAura_Changelog::releases() as $version => $lines ) : ?>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php echo esc_html( sprintf( /* translators: %s: version number */ __( 'Version %s', 'loginaura' ), $version ) ); ?></h2>
+            <ul class="lc-changes">
+                <?php foreach ( $lines as $line ) : ?>
+                <li><?php echo esc_html( $line ); ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+        <?php endforeach; ?>
+        <div class="lc-section">
+            <p class="lc-section-desc"><?php esc_html_e( 'The full details of every release are on the Login Aura page on our website.', 'loginaura' ); ?></p>
+            <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( LoginAura_Changelog::URL ); ?>" target="_blank" rel="noopener"><?php $icon( 'eye', 16 ); ?><span><?php esc_html_e( 'Read the full details', 'loginaura' ); ?></span></a>
         </div>
     </section>
 

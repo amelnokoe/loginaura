@@ -462,3 +462,7 @@ html[data-loginaura-theme="dark"] .lc-swatch-dot { box-shadow: inset 0 0 0 1px r
 .lc-preview-extra .lc-preview-card { background: var(--tp-card); }
 .lc-preview-extra .lc-preview-logo, .lc-preview-extra .lc-preview-btn { background: var(--tp-accent); }
 .lc-preview-extra .lc-preview-field { background: transparent; border: 1px solid var(--tp-field); }
+
+/* Changelog */
+.lc-changes { list-style: disc; margin: 0; padding-left: 20px; max-width: 70ch; }
+.lc-changes li { margin-bottom: 6px; }

@@ -25,8 +25,8 @@
         $('.lc-subtab').removeClass('active').attr('aria-selected', 'false');
         $('.lc-subtab[data-tab="' + tab + '"]').addClass('active').attr('aria-selected', 'true');
         $('#lc-layout').toggleClass('has-preview', group === 'overview' || group === 'design');
-        // Add-on panels have their own Save buttons.
-        $('.lc-save-bar, #lc-save').toggle(!$panel.hasClass('lc-addon-panel'));
+        // Add-on panels have their own Save buttons; the changelog has nothing to save.
+        $('.lc-save-bar, #lc-save').toggle(!$panel.is('.lc-addon-panel, .lc-no-save'));
         lastTab[group] = tab;
     }
     $('.lc-nav-link').on('click', function () {

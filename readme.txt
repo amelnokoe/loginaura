@@ -145,6 +145,9 @@ No. Your saved look stays exactly as it was. The new Aura theme is the starting 
 * Changed: the "Login page by Login Aura" link is off by default.
 * Changed: the plugin no longer bundles fonts or screenshots, so it is much smaller.
 * Added: translatable text throughout, and groundwork for paid add-ons that are licensed separately. Login Aura itself stays free and makes no licence checks.
+* Added: a booking link on the login page when Booking Aura is active, with its own switch.
+* Added: a changelog under Tools.
+* Changed: "Delete all data on uninstall" (off by default) now also removes attempt counts, pauses and other temporary data, on every site of a network.
 
 = 1.2.0 =
 * New: sign in with an email link.
