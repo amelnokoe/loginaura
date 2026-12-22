@@ -25,6 +25,8 @@ define( 'LOGINAURA_SETTINGS', 'loginaura_settings' );
 
 require_once LOGINAURA_DIR . 'includes/aura/functions.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-settings.php';
+require_once LOGINAURA_DIR . 'includes/class-loginaura-sign-in.php';
+require_once LOGINAURA_DIR . 'includes/class-loginaura-bridges.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-icons.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-login.php';
 require_once LOGINAURA_DIR . 'includes/class-loginaura-redirects.php';
@@ -47,6 +49,7 @@ function loginaura_init() {
     LoginAura_Preview::init();
     LoginAura_Magic_Link::instance();
     LoginAura_Rate_Limit::instance();
+    LoginAura_Bridges::init();
 
     if ( is_admin() ) {
         LoginAura_Admin::instance();
@@ -69,7 +72,7 @@ add_filter( 'aura_family_plugins', function ( $plugins ) {
         'name'     => 'Login Aura',
         'version'  => LOGINAURA_VERSION,
         'api'      => '1',
-        'features' => [ 'login-page', 'redirects', 'magic-link', 'rate-limit' ],
+        'features' => [ 'login-page', 'redirects', 'magic-link', 'rate-limit', 'addon-hooks' ],
     ];
     return $plugins;
 } );
@@ -85,7 +88,11 @@ add_action( 'wp_login', function ( $user_login, $user ) {
     do_action(
         'aura/login.succeeded',
         [ 'user_id' => (int) $user->ID, 'roles' => array_values( (array) $user->roles ) ],
-        [ 'at' => gmdate( 'Y-m-d H:i:s' ) ]
+        [
+            'at'             => gmdate( 'Y-m-d H:i:s' ),
+            'method'         => LoginAura_Sign_In::current_method(),
+            'email_verified' => LoginAura_Sign_In::current_email_verified(),
+        ]
     );
 }, 20, 2 );
 

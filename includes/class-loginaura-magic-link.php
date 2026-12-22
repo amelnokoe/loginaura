@@ -180,11 +180,11 @@ class LoginAura_Magic_Link {
             $this->back_with_error( 'invalid' );
         }
 
-        wp_set_current_user( $uid );
-        wp_set_auth_cookie( $uid, false );
-        do_action( 'wp_login', $user->user_login, $user );
-
-        $redirect = apply_filters( 'login_redirect', admin_url(), '', $user );
+        // Following the link proves the person reads that mailbox.
+        $redirect = loginaura_sign_in( $user, 'email-link', [ 'email_verified' => true ] );
+        if ( is_wp_error( $redirect ) ) {
+            $this->back_with_error( 'invalid' );
+        }
         wp_safe_redirect( $redirect );
         exit;
     }

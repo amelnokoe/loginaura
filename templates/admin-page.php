@@ -47,6 +47,14 @@ $status      = [
     [ 'icon' => 'corner-up-right', 'label' => __( 'After sign-in', 'loginaura' ), 'tone' => 'ok', 'go' => 'redirects',
       'value' => $s['redirect_after_login'] ? __( 'Everyone goes to one page you chose.', 'loginaura' ) : __( 'WordPress decides, unless you set a page per role.', 'loginaura' ) ],
 ];
+// Panels from add-ons sit in their own section of the screen, outside the main form, with their own forms.
+$addon_panels = LoginAura_Addon_Panels::all();
+foreach ( $addon_panels as $panel_key => $panel ) {
+    if ( isset( $groups[ $panel['group'] ] ) ) {
+        $groups[ $panel['group'] ][2][ $panel_key ] = $panel['label'];
+    }
+}
+$notice   = LoginAura_Addon_Panels::take_notice();
 $group_of = [];
 foreach ( $groups as $group_key => $group ) {
     foreach ( $group[2] as $panel_key => $panel_label ) {
@@ -60,7 +68,7 @@ foreach ( $groups as $group_key => $group ) {
         <div class="lc-hero-top">
             <span class="lc-tile" aria-hidden="true"><?php $icon( 'lock', 26 ); ?></span>
             <div class="lc-hero-text">
-                <h1 class="lc-title"><?php esc_html_e( 'Login Aura', 'loginaura' ); ?> <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span></h1>
+                <h1 class="lc-title"><?php echo esc_html( LoginAura_Admin::screen_name() ); ?> <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span></h1>
                 <p class="lc-sub"><?php esc_html_e( 'Make your login page look like your site.', 'loginaura' ); ?></p>
             </div>
             <div class="lc-header-right">
@@ -119,6 +127,12 @@ foreach ( $groups as $group_key => $group ) {
         </ul>
     <?php endforeach; ?>
 
+    <?php if ( $notice ) : ?>
+        <div class="lc-notice lc-notice-<?php echo $notice['error'] ? 'error' : 'success'; ?>" role="<?php echo $notice['error'] ? 'alert' : 'status'; ?>">
+            <?php $icon( $notice['error'] ? 'alert-triangle' : 'check-circle', 18 ); ?><span><?php echo esc_html( $notice['message'] ); ?></span>
+        </div>
+    <?php endif; ?>
+
     <form id="lc-form">
 
     <!-- Theme -->
@@ -157,11 +171,23 @@ foreach ( $groups as $group_key => $group ) {
                     'minimal' => [ __( 'Minimal', 'loginaura' ), __( 'White, with no border or shadow. Only the form.', 'loginaura' ) ],
                     'custom'  => [ __( 'Custom', 'loginaura' ),  __( 'Keep the colours you set yourself.', 'loginaura' ) ],
                 ];
+                $extra_themes = LoginAura_Settings::extra_themes();
+                foreach ( $extra_themes as $extra_key => $extra ) {
+                    $themes = array_slice( $themes, 0, -1, true ) + [ $extra_key => [ $extra['label'], $extra['desc'] ] ] + array_slice( $themes, -1, 1, true );
+                }
                 foreach ( $themes as $theme_key => $theme ) :
+                    $style = '';
+                    if ( isset( $extra_themes[ $theme_key ] ) ) {
+                        $p     = LoginAura_Settings::theme_preset( $theme_key );
+                        $page  = 'gradient' === $p['bg_type']
+                            ? sprintf( 'linear-gradient(135deg,%s,%s)', LoginAura_Settings::css_color( $p['bg_gradient_from'] ?? '' ), LoginAura_Settings::css_color( $p['bg_gradient_to'] ?? '' ) )
+                            : LoginAura_Settings::css_color( $p['bg_color'] );
+                        $style = 'background:' . $page . ';--tp-card:' . LoginAura_Settings::css_color( $p['card_bg_color'] ) . ';--tp-accent:' . LoginAura_Settings::css_color( $p['accent_color'] ) . ';--tp-field:' . LoginAura_Settings::css_color( $p['input_border_color'] );
+                    }
                     ?>
                 <label class="lc-theme-card<?php echo $s['theme'] === $theme_key ? ' selected' : ''; ?>">
                     <input type="radio" name="theme" value="<?php echo esc_attr( $theme_key ); ?>" <?php checked( $s['theme'], $theme_key ); ?>>
-                    <span class="lc-theme-preview lc-preview-<?php echo esc_attr( $theme_key ); ?>" aria-hidden="true">
+                    <span class="lc-theme-preview lc-preview-<?php echo esc_attr( $theme_key ); ?><?php echo $style ? ' lc-preview-extra' : ''; ?>" style="<?php echo esc_attr( $style ); ?>" aria-hidden="true">
                         <span class="lc-preview-card"><i class="lc-preview-logo"></i><i class="lc-preview-field"></i><i class="lc-preview-field"></i><i class="lc-preview-btn"></i></span>
                     </span>
                     <span class="lc-theme-info"><strong><?php echo esc_html( $theme[0] ); ?></strong><span><?php echo esc_html( $theme[1] ); ?></span></span>
@@ -470,6 +496,12 @@ foreach ( $groups as $group_key => $group ) {
             <p class="lc-section-desc"><?php esc_html_e( 'Run the four-step guide again. It only changes what you choose in it.', 'loginaura' ); ?></p>
             <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( LoginAura_Admin::guide_url() ); ?>"><?php $icon( 'sliders', 16 ); ?><span><?php esc_html_e( 'Open the setup guide', 'loginaura' ); ?></span></a>
         </div>
+        <?php if ( aura_family_has( 'booking-aura' ) ) : ?>
+        <div class="lc-section">
+            <h2 class="lc-section-title"><?php esc_html_e( 'Aura plugins', 'loginaura' ); ?></h2>
+            <div class="lc-toggles"><?php $this->toggle( 'bridge_booking_aura', __( 'Link to the booking page on the login page', 'loginaura' ), __( 'For customers who came to book and do not need to sign in. Uses Booking Aura.', 'loginaura' ), $s ); ?></div>
+        </div>
+        <?php endif; ?>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Uninstall', 'loginaura' ); ?></h2>
             <div class="lc-toggles"><?php $this->toggle( 'remove_on_uninstall', __( 'Delete all settings when the plugin is deleted', 'loginaura' ), __( 'Your settings are kept when you only deactivate it.', 'loginaura' ), $s ); ?></div>
@@ -482,6 +514,12 @@ foreach ( $groups as $group_key => $group ) {
     </section>
 
     </form>
+
+    <?php foreach ( $addon_panels as $panel_key => $panel ) : if ( ! isset( $group_of[ $panel_key ] ) ) { continue; } ?>
+        <section class="lc-panel lc-addon-panel" id="lc-tab-<?php echo esc_attr( $panel_key ); ?>" data-group="<?php echo esc_attr( $group_of[ $panel_key ] ); ?>" hidden>
+            <?php call_user_func( $panel['render'] ); ?>
+        </section>
+    <?php endforeach; ?>
 
     </div>
     <aside class="lc-side" id="lc-side" aria-label="<?php esc_attr_e( 'Live preview of your login page', 'loginaura' ); ?>">
@@ -502,10 +540,12 @@ foreach ( $groups as $group_key => $group ) {
     </aside>
     </div>
 
+    <?php if ( apply_filters( 'loginaura_show_maker_credit', true ) ) : ?>
     <p class="lc-footer-credit">
         <?php esc_html_e( 'Login Aura, a product of', 'loginaura' ); ?>
         <a href="https://afficashpay.com" target="_blank" rel="noopener">Veyron Holdings Group</a>
     </p>
+    <?php endif; ?>
     </main>
 
     <div class="lc-save-bar">

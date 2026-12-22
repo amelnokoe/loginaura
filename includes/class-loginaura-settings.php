@@ -100,6 +100,9 @@ class LoginAura_Settings {
                 'rate_limit_alert_email'   => false,
                 'trusted_proxy_header'     => '',            // '' = use the connection address only
 
+                // Aura bridges (each loads only when that plugin is active)
+                'bridge_booking_aura'      => true,
+
                 // Misc
                 'remove_on_uninstall'      => false,
                 'loginaura_badge'          => false,         // "Login Aura" credit link on the login page: opt-in
@@ -240,13 +243,43 @@ class LoginAura_Settings {
                 'card_shadow'       => false,
             ],
         ];
-        return $presets[ $theme ] ?? $presets['aura'];
+        if ( isset( $presets[ $theme ] ) ) {
+            return $presets[ $theme ];
+        }
+        $extra = self::extra_themes();
+        return isset( $extra[ $theme ] ) ? array_merge( $presets['aura'], $extra[ $theme ]['preset'] ) : $presets['aura'];
+    }
+
+    /**
+     * Themes added by add-ons through the `loginaura_themes` filter: slug => [ 'label', 'desc', 'preset' => settings ].
+     * Only preset values for known look settings are kept.
+     *
+     * @return array<string,array{label:string,desc:string,preset:array<string,mixed>}>
+     */
+    public static function extra_themes(): array {
+        if ( ! function_exists( 'apply_filters' ) ) {
+            return [];
+        }
+        $allowed = array_flip( array_merge( self::preset_keys(), [ 'bg_gradient_from', 'bg_gradient_to', 'bg_gradient_angle', 'card_border_radius', 'button_radius' ] ) );
+        $out     = [];
+        foreach ( (array) apply_filters( 'loginaura_themes', [] ) as $slug => $theme ) {
+            $slug = sanitize_key( (string) $slug );
+            if ( '' === $slug || in_array( $slug, [ 'aura', 'dark', 'minimal', 'custom' ], true ) || empty( $theme['preset'] ) || ! is_array( $theme['preset'] ) ) {
+                continue;
+            }
+            $out[ $slug ] = [
+                'label'  => (string) ( $theme['label'] ?? $slug ),
+                'desc'   => (string) ( $theme['desc'] ?? '' ),
+                'preset' => array_intersect_key( $theme['preset'], $allowed ),
+            ];
+        }
+        return $out;
     }
 
     /** Presets offered in the settings screen and the Customizer, for the JavaScript that fills the fields in. */
     public static function offered_presets(): array {
         $out = [];
-        foreach ( [ 'aura', 'dark', 'minimal' ] as $theme ) {
+        foreach ( array_merge( [ 'aura', 'dark', 'minimal' ], array_keys( self::extra_themes() ) ) as $theme ) {
             $out[ $theme ] = self::theme_preset( $theme );
         }
         return $out;
