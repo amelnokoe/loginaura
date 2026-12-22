@@ -82,6 +82,10 @@ class LoginAura_Admin {
             return;
         }
         wp_enqueue_style( 'loginaura-admin', LOGINAURA_URL . 'assets/css/admin.css', [], LOGINAURA_VERSION );
+        // Light or dark is decided in the head, before the page paints, so it never flashes the wrong one.
+        wp_register_script( 'loginaura-theme', false, [], LOGINAURA_VERSION, false );
+        wp_enqueue_script( 'loginaura-theme' );
+        wp_add_inline_script( 'loginaura-theme', self::theme_script() );
         wp_enqueue_style( 'wp-color-picker' );
         wp_enqueue_media();
         $guide  = self::is_guide();
@@ -107,6 +111,19 @@ class LoginAura_Admin {
             'pick_image' => __( 'Choose an image', 'loginaura' ),
             'use_image'  => __( 'Use this image', 'loginaura' ),
         ] );
+    }
+
+    /**
+     * Follows the device until the switch is used, then remembers the choice in this browser (localStorage).
+     * Sets data-loginaura-theme on <html>; the CSS does the rest.
+     */
+    public static function theme_script(): string {
+        return "(function(){var k='loginaura-theme',q=window.matchMedia('(prefers-color-scheme: dark)'),r=document.documentElement;"
+            . "function saved(){try{return localStorage.getItem(k)}catch(e){return null}}"
+            . "function paint(t){r.setAttribute('data-loginaura-theme',t||saved()||(q.matches?'dark':'light'))}"
+            . "paint();if(q.addEventListener){q.addEventListener('change',function(){paint()})}"
+            . "document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('[data-theme-toggle]')){return}"
+            . "var t='dark'===r.getAttribute('data-loginaura-theme')?'light':'dark';try{localStorage.setItem(k,t)}catch(x){}paint(t)})})();";
     }
 
     // ── Setup guide ──

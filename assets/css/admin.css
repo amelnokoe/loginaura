@@ -18,7 +18,10 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
     --la-primary-light: #f3e8ff;
     --la-deep: #3b0764;
     --la-canvas: #faf5ff;
+    --la-surface: #fff;
+    --la-input-bg: #fff;
     --la-line: rgba(59, 7, 100, .08);
+    --la-line-strong: rgba(59, 7, 100, .14);
     --la-slate-50: #f8fafc;
     --la-slate-100: #f1f5f9;
     --la-slate-200: #e2e8f0;
@@ -81,22 +84,22 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 
 /* Navigation: one tab bar on the band's edge; second-level pills in the body. No overflow-x on desktop: it clips the glow and focus ring. */
 .lc-navwrap { position: relative; z-index: 3; max-width: 1320px; margin: -34px auto 0; padding: 0 32px; }
-.lc-nav { background: #fff; border-radius: 16px; padding: 8px 10px; border: 1px solid var(--la-line); box-shadow: 0 14px 30px -16px rgba(59, 7, 100, .4), 0 2px 6px rgba(59, 7, 100, .06); }
+.lc-nav { background: var(--la-surface); border-radius: 16px; padding: 8px 10px; border: 1px solid var(--la-line); box-shadow: 0 14px 30px -16px rgba(59, 7, 100, .4), 0 2px 6px rgba(59, 7, 100, .06); }
 .lc-nav-groups { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
 .lc-nav-link {
     display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border: 0; border-radius: 11px; background: transparent;
     font: inherit; font-size: 14px; font-weight: 600; color: var(--la-slate-600); white-space: nowrap; cursor: pointer; transition: background .15s, color .15s;
 }
-.lc-nav-link:hover { background: color-mix(in srgb, var(--la-primary) 8%, #fff); color: var(--la-slate-900); }
+.lc-nav-link:hover { background: color-mix(in srgb, var(--la-primary) 8%, var(--la-surface)); color: var(--la-slate-900); }
 .lc-nav-link.is-active { background: var(--la-primary); color: #fff; box-shadow: 0 8px 18px -8px var(--la-primary); }
 .lc-nav-link:focus-visible, .lc-subtab:focus-visible { outline: 2px solid var(--la-primary); outline-offset: 2px; }
 .lc-subnav { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 20px; padding: 0; list-style: none; }
 .lc-subtab {
-    display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 99px; background: #fff; border: 1px solid rgba(59, 7, 100, .14);
+    display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 99px; background: var(--la-surface); border: 1px solid var(--la-line-strong);
     font: inherit; font-size: 13px; font-weight: 600; color: var(--la-slate-600); cursor: pointer;
 }
 .lc-subtab:hover { border-color: var(--la-primary); color: var(--la-primary-hover); }
-.lc-subtab.active { background: color-mix(in srgb, var(--la-primary) 12%, #fff); border-color: color-mix(in srgb, var(--la-primary) 40%, #fff); color: var(--la-primary-hover); }
+.lc-subtab.active { background: color-mix(in srgb, var(--la-primary) 12%, var(--la-surface)); border-color: color-mix(in srgb, var(--la-primary) 40%, var(--la-surface)); color: var(--la-primary-hover); }
 
 /* Body starts 32px below the bar */
 .lc-main { position: relative; z-index: 2; max-width: 1320px; margin: 32px auto 0; padding: 0 32px 96px; }
@@ -111,7 +114,7 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 .lc-btn-primary { background: var(--la-primary); color: #fff; box-shadow: 0 6px 14px -8px var(--la-primary); }
 .lc-btn-primary:hover { background: var(--la-primary-hover); color: #fff; box-shadow: 0 10px 20px -8px var(--la-primary); }
 .lc-btn-primary:disabled, .lc-btn-light:disabled { opacity: .7; cursor: default; }
-.lc-btn-neutral { background: #fff; color: var(--la-slate-700); border-color: var(--la-control-border); }
+.lc-btn-neutral { background: var(--la-surface); color: var(--la-slate-700); border-color: var(--la-control-border); }
 .lc-btn-neutral:hover { background: var(--la-slate-50); color: var(--la-slate-900); }
 .lc-btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 .lc-btn-danger:hover { background: #fee2e2; }
@@ -128,13 +131,13 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 }
 .lc-notice-success { background: var(--la-emerald-50); border-color: #a7f3d0; color: var(--la-emerald-700); }
 .lc-notice-error { background: var(--la-rose-50); border-color: #fecdd3; color: var(--la-rose-700); }
-.lc-notice-info { background: var(--la-primary-light); border-color: color-mix(in srgb, var(--la-primary) 30%, #fff); color: var(--la-deep); margin-top: 16px; }
+.lc-notice-info { background: var(--la-primary-light); border-color: color-mix(in srgb, var(--la-primary) 30%, var(--la-surface)); color: var(--la-deep); margin-top: 16px; }
 
 /* Panels and sections */
 .lc-panel { display: none; }
 .lc-panel.active { display: block; }
 .lc-section {
-    background: #fff; border: 1px solid var(--la-line); border-radius: 18px;
+    background: var(--la-surface); border: 1px solid var(--la-line); border-radius: 18px;
     padding: 26px; margin-bottom: 20px; box-shadow: 0 12px 28px -18px rgba(59, 7, 100, .28), 0 2px 5px rgba(59, 7, 100, .04);
 }
 .lc-section-title { margin: 0 0 6px; padding: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; color: var(--la-slate-900); }
@@ -147,7 +150,7 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 .lc-field input[type="text"], .lc-field input[type="url"], .lc-field input[type="number"], .lc-field select, .lc-field textarea,
 .lc-addon input[type="text"] {
     width: 100%; max-width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid var(--la-control-border);
-    border-radius: var(--la-radius-md); background: #fff; color: var(--la-slate-900); font: inherit; box-shadow: none;
+    border-radius: var(--la-radius-md); background: var(--la-input-bg); color: var(--la-slate-900); font: inherit; box-shadow: none;
 }
 .lc-field textarea { min-height: 90px; line-height: 1.5; }
 #lc-custom-css { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
@@ -185,7 +188,7 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 .lc-theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
 .lc-theme-card {
     display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--la-line);
-    border-radius: var(--la-radius-xl); background: #fff; cursor: pointer; transition: border-color .15s, box-shadow .15s;
+    border-radius: var(--la-radius-xl); background: var(--la-surface); cursor: pointer; transition: border-color .15s, box-shadow .15s;
 }
 .lc-theme-card:hover { border-color: var(--la-slate-300); }
 .lc-theme-card.selected { border-color: var(--la-primary); box-shadow: 0 0 0 1px var(--la-primary); }
@@ -227,7 +230,7 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 /* Save bar */
 .lc-save-bar {
     position: fixed; right: 24px; bottom: 20px; z-index: 50; display: flex; align-items: center; gap: 14px;
-    padding: 10px 12px 10px 18px; background: #fff; border: 1px solid var(--la-line); border-radius: var(--la-radius-xl);
+    padding: 10px 12px 10px 18px; background: var(--la-surface); border: 1px solid var(--la-line); border-radius: var(--la-radius-xl);
     box-shadow: 0 14px 30px -16px rgba(59, 7, 100, .45), 0 2px 6px rgba(59, 7, 100, .06);
 }
 #lc-unsaved { display: inline-flex; align-items: center; gap: 8px; color: var(--la-amber-700); font-weight: 600; font-size: 13px; }
@@ -267,7 +270,7 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 .lc-guide-dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--la-slate-100); border: 1px solid var(--la-slate-200); font-size: 12px; font-weight: 700; transition: background .2s, color .2s, border-color .2s; }
 .lc-guide-step.is-current { color: var(--la-slate-900); }
 .lc-guide-step.is-current .lc-guide-dot { background: var(--la-primary); border-color: var(--la-primary); color: #fff; box-shadow: 0 6px 14px -6px var(--la-primary); }
-.lc-guide-step.is-done .lc-guide-dot { background: color-mix(in srgb, var(--la-primary) 14%, #fff); border-color: color-mix(in srgb, var(--la-primary) 35%, #fff); color: var(--la-primary-hover); }
+.lc-guide-step.is-done .lc-guide-dot { background: color-mix(in srgb, var(--la-primary) 14%, var(--la-surface)); border-color: color-mix(in srgb, var(--la-primary) 35%, var(--la-surface)); color: var(--la-primary-hover); }
 .lc-guide-step.is-done::after { background: var(--la-primary); }
 
 .lc-guide-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
@@ -329,7 +332,7 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 @media (prefers-reduced-motion: reduce) { .lc-guide-panel { animation: none; } }
 
 /* Reminder card on the settings screen */
-.lc-resume { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; padding: 18px 22px; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--la-primary) 12%, #fff), #fff); border: 1px solid color-mix(in srgb, var(--la-primary) 30%, #fff); }
+.lc-resume { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; padding: 18px 22px; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--la-primary) 12%, var(--la-surface)), #fff); border: 1px solid color-mix(in srgb, var(--la-primary) 30%, var(--la-surface)); }
 .lc-resume-text { flex: 1; min-width: 220px; }
 .lc-resume-text strong { display: block; color: var(--la-slate-900); font-size: 15px; }
 .lc-resume-text span { font-size: 13.5px; }
@@ -350,12 +353,12 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 
 /* Overview status list */
 .lc-status { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
-.lc-status-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--la-line); border-radius: 12px; background: #fff; }
-.lc-status-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--la-primary) 12%, #fff); color: var(--la-primary-hover); }
+.lc-status-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--la-line); border-radius: 12px; background: var(--la-surface); }
+.lc-status-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--la-primary) 12%, var(--la-surface)); color: var(--la-primary-hover); }
 .lc-status-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .lc-status-text strong { color: var(--la-slate-900); font-size: 14px; }
 .lc-status-text span { font-size: 13px; color: var(--la-slate-600); }
-.lc-status-go { flex: none; padding: 6px 14px; border: 1px solid var(--la-control-border); border-radius: 99px; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: var(--la-slate-700); cursor: pointer; }
+.lc-status-go { flex: none; padding: 6px 14px; border: 1px solid var(--la-control-border); border-radius: 99px; background: var(--la-surface); font: inherit; font-size: 13px; font-weight: 600; color: var(--la-slate-700); cursor: pointer; }
 .lc-status-go:hover { border-color: var(--la-primary); color: var(--la-primary-hover); }
 .lc-status-go:focus-visible { outline: 2px solid var(--la-primary); outline-offset: 2px; }
 .lc-status-row.is-warn { background: var(--la-amber-50); border-color: #fde68a; }
@@ -373,9 +376,9 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 /* Exact live preview: the real login page in two stacked frames, swapped when the new one has loaded */
 .lc-side-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .lc-side-head .lc-guide-side-title { margin: 0; }
-.lc-views { display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; background: #fff; border: 1px solid var(--la-line); }
+.lc-views { display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; background: var(--la-surface); border: 1px solid var(--la-line); }
 .lc-view { padding: 4px 12px; border: 0; border-radius: 99px; background: transparent; font: inherit; font-size: 12px; font-weight: 600; color: var(--la-slate-600); cursor: pointer; }
-.lc-view.is-on { background: color-mix(in srgb, var(--la-primary) 14%, #fff); color: var(--la-primary-hover); }
+.lc-view.is-on { background: color-mix(in srgb, var(--la-primary) 14%, var(--la-surface)); color: var(--la-primary-hover); }
 .lc-view:focus-visible { outline: 2px solid var(--la-primary); outline-offset: 2px; }
 .lc-frame-wrap { position: relative; overflow: hidden; border-radius: 20px; border: 1px solid var(--la-line); background: #fff; box-shadow: 0 12px 28px -18px rgba(59, 7, 100, .28); min-height: 120px; }
 .lc-frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .2s; }
@@ -384,3 +387,73 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 @keyframes lc-spin { to { transform: rotate(360deg); } }
 .lc-frame-msg { position: absolute; inset: auto 12px 12px; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--la-amber-50); color: var(--la-amber-700); font-size: 12.5px; z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .lc-frame { transition: none; } .lc-frame-wrap[aria-busy="true"]::after { animation: none; } }
+
+
+/* ==========================================================================
+   Light and dark mode. Every light value above is still the fallback; this block only names what they become.
+   html[data-loginaura-theme] is set in the head before the page paints (see LoginAura_Admin::theme_script()).
+   The purple accent and the header band stay the same in both modes.
+   ========================================================================== */
+html[data-loginaura-theme="dark"] .lc-wrap {
+    color-scheme: dark;
+    --la-primary-hover: #a855f7;
+    --la-primary-light: #2a1445;
+    --la-canvas: #0b1120;
+    --la-surface: #131b2e;
+    --la-input-bg: #0d1424;
+    --la-line: rgba(255, 255, 255, .08);
+    --la-line-strong: rgba(255, 255, 255, .16);
+    --la-slate-50: #162033;
+    --la-slate-100: #1b2740;
+    --la-slate-200: #2a3a57;
+    --la-slate-300: #3b4d6d;
+    --la-slate-500: #94a3b8;
+    --la-slate-600: #a9b6c9;
+    --la-slate-700: #cbd5e1;
+    --la-slate-800: #e2e8f0;
+    --la-slate-900: #f1f5f9;
+    --la-control-border: #64748b;
+    --la-emerald-50: #07261c;
+    --la-emerald-700: #34d399;
+    --la-amber-50: #2e2209;
+    --la-amber-700: #fbbf24;
+    --la-rose-50: #35121b;
+    --la-rose-700: #fb7185;
+}
+html[data-loginaura-theme="dark"] body.loginaura-screen,
+html[data-loginaura-theme="dark"] body.loginaura-screen #wpwrap,
+html[data-loginaura-theme="dark"] body.loginaura-screen #wpcontent,
+html[data-loginaura-theme="dark"] body.loginaura-screen #wpbody { background: #0b1120; }
+html[data-loginaura-theme="dark"] .lc-wrap :is(h1, h2, h3, h4, h5, h6) { color: var(--la-slate-900); }
+html[data-loginaura-theme="dark"] .lc-wrap .lc-hero :is(h1, h2) { color: #fff; }
+html[data-loginaura-theme="dark"] .lc-wrap ::placeholder { color: #6b7d96; }
+html[data-loginaura-theme="dark"] .lc-nav,
+html[data-loginaura-theme="dark"] .lc-save-bar,
+html[data-loginaura-theme="dark"] .lc-section,
+html[data-loginaura-theme="dark"] .lc-frame-wrap,
+html[data-loginaura-theme="dark"] .lc-pv { box-shadow: 0 14px 34px -18px rgba(0, 0, 0, .7); }
+html[data-loginaura-theme="dark"] .lc-section { box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .65); }
+html[data-loginaura-theme="dark"] .lc-notice-info { color: #e9d5ff; }
+html[data-loginaura-theme="dark"] .lc-notice-success { border-color: #14532d; }
+html[data-loginaura-theme="dark"] .lc-notice-error { border-color: #7f1d33; }
+html[data-loginaura-theme="dark"] .lc-btn-danger { background: #3a141c; color: #fda4af; border-color: #7f1d33; }
+html[data-loginaura-theme="dark"] .lc-btn-danger:hover { background: #4a1822; }
+html[data-loginaura-theme="dark"] .lc-status-row.is-warn { border-color: #6b4d12; }
+html[data-loginaura-theme="dark"] .lc-status-row.is-warn .lc-status-icon { background: #3b2a08; }
+html[data-loginaura-theme="dark"] .lc-resume { background: linear-gradient(135deg, color-mix(in srgb, var(--la-primary) 22%, var(--la-surface)), var(--la-surface)); }
+/* WordPress's colour picker and its popup */
+html[data-loginaura-theme="dark"] .lc-wrap .wp-color-result.button { background: var(--la-surface); border-color: var(--la-control-border); }
+html[data-loginaura-theme="dark"] .lc-wrap .wp-color-result-text { background: var(--la-input-bg); color: var(--la-slate-700); border-left-color: var(--la-control-border); }
+html[data-loginaura-theme="dark"] .lc-wrap .wp-picker-holder .iris-picker { border-color: var(--la-control-border); background: var(--la-surface); }
+html[data-loginaura-theme="dark"] .lc-wrap .wp-picker-container .wp-picker-clear,
+html[data-loginaura-theme="dark"] .lc-wrap .wp-picker-container .button { background: var(--la-surface); color: var(--la-slate-700); border-color: var(--la-control-border); }
+/* WordPress notices that land above the screen */
+html[data-loginaura-theme="dark"] body.loginaura-screen #wpbody-content > .notice { background: var(--la-surface, #131b2e); border-color: #2a3a57; color: #e2e8f0; }
+
+/* The light and dark switch, in the header band */
+.lc-theme-switch { display: inline-grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 11px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; transition: background .15s; }
+.lc-theme-switch:hover { background: rgba(255, 255, 255, .24); }
+.lc-theme-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lc-theme-switch svg:nth-of-type(2), html[data-loginaura-theme="dark"] .lc-theme-switch svg:nth-of-type(1) { display: none; }
+html[data-loginaura-theme="dark"] .lc-theme-switch svg:nth-of-type(2) { display: inline; }
+html[data-loginaura-theme="dark"] .lc-swatch-dot { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }

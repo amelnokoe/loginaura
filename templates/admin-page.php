@@ -64,6 +64,7 @@ foreach ( $groups as $group_key => $group ) {
                 <p class="lc-sub"><?php esc_html_e( 'Make your login page look like your site.', 'loginaura' ); ?></p>
             </div>
             <div class="lc-header-right">
+                <button type="button" class="lc-theme-switch" data-theme-toggle aria-label="<?php esc_attr_e( 'Switch between light and dark', 'loginaura' ); ?>" title="<?php esc_attr_e( 'Switch between light and dark', 'loginaura' ); ?>"><?php $icon( 'moon', 18 ); ?><?php $icon( 'sun', 18 ); ?></button>
                 <a href="<?php echo esc_url( wp_login_url() ); ?>" target="_blank" rel="noopener" class="lc-btn lc-btn-ghost">
                     <?php $icon( 'eye', 16 ); ?><span><?php esc_html_e( 'View login page', 'loginaura' ); ?></span>
                 </a>

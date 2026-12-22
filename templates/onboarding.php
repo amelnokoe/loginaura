@@ -40,6 +40,7 @@ $accent_now = (string) $s['accent_color'];
                 <p class="lc-sub"><?php esc_html_e( 'Four quick steps, about two minutes. Skip anything and change it later in Settings.', 'loginaura' ); ?></p>
             </div>
             <div class="lc-header-right">
+                <button type="button" class="lc-theme-switch" data-theme-toggle aria-label="<?php esc_attr_e( 'Switch between light and dark', 'loginaura' ); ?>" title="<?php esc_attr_e( 'Switch between light and dark', 'loginaura' ); ?>"><?php $icon( 'moon', 18 ); ?><?php $icon( 'sun', 18 ); ?></button>
                 <button type="button" class="lc-btn lc-btn-ghost" id="lc-guide-skip"><span><?php esc_html_e( 'Skip for now', 'loginaura' ); ?></span></button>
             </div>
         </div>
