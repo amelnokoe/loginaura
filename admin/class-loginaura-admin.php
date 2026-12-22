@@ -43,14 +43,20 @@ class LoginAura_Admin {
     public function menu(): void {
         $icon = $this->menu_icon();
         add_menu_page(
-            __( 'Login Aura', 'loginaura' ),
-            __( 'Login Aura', 'loginaura' ),
+            self::screen_name(),
+            self::screen_name(),
             'manage_options',
             LOGINAURA_SLUG,
             [ $this, 'page' ],
             $icon,
             58
         );
+    }
+
+    /** The name shown in the menu and at the top of the screen. An add-on may change it (white label). */
+    public static function screen_name(): string {
+        $name = trim( (string) apply_filters( 'loginaura_admin_name', __( 'Login Aura', 'loginaura' ) ) );
+        return '' !== $name ? $name : __( 'Login Aura', 'loginaura' );
     }
 
     /**

@@ -68,7 +68,7 @@ foreach ( $groups as $group_key => $group ) {
         <div class="lc-hero-top">
             <span class="lc-tile" aria-hidden="true"><?php $icon( 'lock', 26 ); ?></span>
             <div class="lc-hero-text">
-                <h1 class="lc-title"><?php esc_html_e( 'Login Aura', 'loginaura' ); ?> <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span></h1>
+                <h1 class="lc-title"><?php echo esc_html( LoginAura_Admin::screen_name() ); ?> <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span></h1>
                 <p class="lc-sub"><?php esc_html_e( 'Make your login page look like your site.', 'loginaura' ); ?></p>
             </div>
             <div class="lc-header-right">
@@ -540,10 +540,12 @@ foreach ( $groups as $group_key => $group ) {
     </aside>
     </div>
 
+    <?php if ( apply_filters( 'loginaura_show_maker_credit', true ) ) : ?>
     <p class="lc-footer-credit">
         <?php esc_html_e( 'Login Aura, a product of', 'loginaura' ); ?>
         <a href="https://afficashpay.com" target="_blank" rel="noopener">Veyron Holdings Group</a>
     </p>
+    <?php endif; ?>
     </main>
 
     <div class="lc-save-bar">

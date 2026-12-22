@@ -37,6 +37,7 @@ It fires for every successful sign-in. Failed sign-ins are not announced; an add
 - `loginaura_sign_in_allowed( true|WP_Error, WP_User $user, string $method )` refuse a passwordless sign-in.
 - `loginaura_magic_link_allowed( bool $allowed, WP_User $user )` stop email-link sign-in for some users or roles.
 - `loginaura_admin_panels( array $panels )` settings panels from add-ons: `key => [ group, label, render ]`.
+- `loginaura_admin_name( string $name )`, `loginaura_show_maker_credit( bool )` white label for the settings screen.
 - `loginaura_themes( array $themes )` extra themes: `slug => [ label, desc, preset ]`.
 - `loginaura_licensing_enabled`, `loginaura_license_config` see [licensing.md](licensing.md).
 
