@@ -10,7 +10,7 @@ Publishing to the live website needs approval.
 The settings screen and the login page now follow the same design as the other Aura plugins: real icons in
 place of emoji, and a calm indigo-and-slate palette. New installs start on the Aura theme. Dark has been
 redesigned and Minimal now has readable contrast. The settings screen has light and dark mode, which follows
-your device until you choose with the sun and moon switch.
+your device; the sun and moon switch overrides it until the device setting changes.
 
 ### Easier setup
 A four-step guide opens after activation: pick a look, add your logo and turn on protection, with a live

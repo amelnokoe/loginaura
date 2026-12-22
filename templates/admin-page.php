@@ -24,7 +24,7 @@ $groups = [
     'security' => [ __( 'Security', 'loginaura' ), 'shield-check', [ 'security' => __( 'Security', 'loginaura' ) ] ],
     'addons'   => [ __( 'Add-ons', 'loginaura' ), 'puzzle', [ 'addons' => __( 'Add-ons', 'loginaura' ) ] ],
     'tools'    => [ __( 'Tools', 'loginaura' ), 'wrench', [ 'tools' => __( 'Tools', 'loginaura' ) ] ],
-    'whatsnew' => [ __( "What's new", 'loginaura' ), 'check-circle', [ 'changelog' => __( "What's new", 'loginaura' ) ] ],
+    'whatsnew' => [ __( "What's new", 'loginaura' ), 'sparkle', [ 'changelog' => __( "What's new", 'loginaura' ) ] ],
 ];
 // The Add-ons tab appears once an add-on is installed.
 $installed_addons = LoginAura_Admin::installed_addons();
