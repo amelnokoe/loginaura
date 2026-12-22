@@ -1,6 +1,6 @@
 <?php
 /**
- * Short release notes shown under Tools > Changelog.
+ * Short release notes shown under What's new.
  * Add an entry here, in readme.txt and in docs/changelog.md at every release.
  *
  * @package LoginAura
@@ -19,7 +19,7 @@ final class LoginAura_Changelog {
                 __( 'The Aura look on the settings screen and login page, with light and dark mode.', 'loginaura' ),
                 __( 'A setup guide, and settings with a live preview of your real login page.', 'loginaura' ),
                 __( 'Important fixes to the email link and the sign-in attempt limit.', 'loginaura' ),
-                __( 'Add-on support, a booking link when Booking Aura is active, and this changelog.', 'loginaura' ),
+                __( 'Add-on support, a booking link when Booking Aura is active, and this What\'s new tab.', 'loginaura' ),
                 __( '"Delete all data on uninstall" now removes everything the plugin stored.', 'loginaura' ),
             ],
             '1.2.0' => [ __( 'Sign in with an email link, and a limit on failed sign-ins.', 'loginaura' ) ],

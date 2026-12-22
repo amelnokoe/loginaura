@@ -1,6 +1,6 @@
 # Login Aura: release details
 
-Text for the Login Aura page on the website (the settings screen links there from Tools > Changelog).
+Text for the Login Aura page on the website (the settings screen links there from its What's new tab).
 Add each release at the top, here, in `readme.txt` and in `includes/class-loginaura-changelog.php`.
 Publishing to the live website needs approval.
 
@@ -46,7 +46,7 @@ unused email links are deleted. On a multisite network each site decides for its
 their own data. The light or dark choice for the settings screen lives in your browser, not on the site.
 
 ### Also
-- A Changelog under Tools.
+- A What's new tab, and an Add-ons tab that turns installed add-ons on and off.
 - Translatable text throughout.
 - Support for add-ons, which are licensed separately. Login Aura itself stays free and makes no licence checks.
 - The "Login page by Login Aura" link is off by default.

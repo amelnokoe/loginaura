@@ -137,6 +137,14 @@ class LoginAura_Admin {
         return isset( $_GET['guide'] ) && current_user_can( 'manage_options' ); // phpcs:ignore WordPress.Security.NonceVerification -- only chooses which screen to draw.
     }
 
+    /** Installed plugins that say they need Login Aura, active or not. */
+    public static function installed_addons(): array {
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        return array_filter( get_plugins(), static function ( $plugin ): bool {
+            return in_array( 'loginaura', array_map( 'trim', explode( ',', (string) ( $plugin['RequiresPlugins'] ?? '' ) ) ), true );
+        } );
+    }
+
     public static function guide_url(): string {
         return admin_url( 'admin.php?page=' . LOGINAURA_SLUG . '&guide=1' );
     }

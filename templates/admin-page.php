@@ -23,11 +23,14 @@ $groups = [
     ] ],
     'security' => [ __( 'Security', 'loginaura' ), 'shield-check', [ 'security' => __( 'Security', 'loginaura' ) ] ],
     'addons'   => [ __( 'Add-ons', 'loginaura' ), 'puzzle', [ 'addons' => __( 'Add-ons', 'loginaura' ) ] ],
-    'tools'    => [ __( 'Tools', 'loginaura' ), 'wrench', [
-        'tools'     => __( 'Tools', 'loginaura' ),
-        'changelog' => __( 'Changelog', 'loginaura' ),
-    ] ],
+    'tools'    => [ __( 'Tools', 'loginaura' ), 'wrench', [ 'tools' => __( 'Tools', 'loginaura' ) ] ],
+    'whatsnew' => [ __( "What's new", 'loginaura' ), 'check-circle', [ 'changelog' => __( "What's new", 'loginaura' ) ] ],
 ];
+// The Add-ons tab appears once an add-on is installed.
+$installed_addons = LoginAura_Admin::installed_addons();
+if ( ! $installed_addons && ! LoginAura_Addon_License::registered() ) {
+    unset( $groups['addons'] );
+}
 
 // Plain-language summary for the Overview panel.
 $theme_names = [ 'aura' => __( 'Aura', 'loginaura' ), 'dark' => __( 'Dark', 'loginaura' ), 'minimal' => __( 'Minimal', 'loginaura' ), 'custom' => __( 'Custom', 'loginaura' ) ];
@@ -450,16 +453,32 @@ foreach ( $groups as $group_key => $group ) {
         </div>
     </section>
 
-    <section class="lc-panel" id="lc-tab-addons" data-group="<?php echo esc_attr( $group_of['addons'] ); ?>" hidden>
+    <?php if ( isset( $groups['addons'] ) ) : ?>
+    <section class="lc-panel lc-no-save" id="lc-tab-addons" data-group="<?php echo esc_attr( $group_of['addons'] ); ?>" hidden>
         <div class="lc-section">
             <h2 class="lc-section-title"><?php esc_html_e( 'Add-ons', 'loginaura' ); ?></h2>
             <p class="lc-section-desc"><?php esc_html_e( 'Add-ons are separate plugins that build on Login Aura. Each one has its own licence key. Login Aura itself is free and needs no key.', 'loginaura' ); ?></p>
             <?php
             $addons = LoginAura_Addon_License::registered();
-            if ( ! $addons ) :
+            foreach ( $installed_addons as $addon_file => $plugin ) :
+                $network = is_multisite() && is_plugin_active_for_network( $addon_file );
+                $active  = is_plugin_active( $addon_file );
+                $verb    = $active ? 'deactivate' : 'activate';
                 ?>
-                <p class="lc-empty"><?php esc_html_e( 'No add-ons are installed.', 'loginaura' ); ?></p>
-            <?php else : foreach ( $addons as $addon_slug => $addon ) :
+                <div class="lc-addon">
+                    <div class="lc-addon-head">
+                        <span><strong><?php echo esc_html( $plugin['Name'] ); ?></strong> <span class="lc-hint"><?php echo esc_html( $plugin['Version'] ); ?></span></span>
+                        <span class="lc-pill lc-pill-<?php echo $active ? 'active' : 'off'; ?>"><?php echo $network ? esc_html__( 'Network active', 'loginaura' ) : ( $active ? esc_html__( 'Active', 'loginaura' ) : esc_html__( 'Inactive', 'loginaura' ) ); ?></span>
+                    </div>
+                    <?php if ( ! $network && current_user_can( $verb . '_plugin', $addon_file ) ) : ?>
+                        <a class="lc-btn lc-btn-neutral" href="<?php echo esc_url( wp_nonce_url( admin_url( 'plugins.php?action=' . $verb . '&plugin=' . rawurlencode( $addon_file ) ), $verb . '-plugin_' . $addon_file ) ); ?>"><?php echo $active ? esc_html__( 'Deactivate', 'loginaura' ) : esc_html__( 'Activate', 'loginaura' ); ?></a>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+            <?php if ( $addons ) : ?>
+                <h3 class="lc-guide-sub"><?php esc_html_e( 'Licences', 'loginaura' ); ?></h3>
+            <?php endif; ?>
+            <?php foreach ( $addons as $addon_slug => $addon ) :
                 $client  = LoginAura_Addon_License::client( $addon_slug );
                 $status  = $client ? (array) $client->status() : [];
                 $keyword = LoginAura_Addon_License::status_of( $addon_slug );
@@ -489,9 +508,10 @@ foreach ( $groups as $group_key => $group ) {
                         <?php endif; ?>
                     </form>
                 </div>
-            <?php endforeach; endif; ?>
+            <?php endforeach; ?>
         </div>
     </section>
+    <?php endif; ?>
 
     <section class="lc-panel" id="lc-tab-tools" data-group="<?php echo esc_attr( $group_of['tools'] ); ?>" hidden>
         <div class="lc-section">

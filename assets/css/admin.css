@@ -26,12 +26,12 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
     --la-slate-100: #f1f5f9;
     --la-slate-200: #e2e8f0;
     --la-slate-300: #cbd5e1;
-    --la-slate-500: #64748b;
+    --la-slate-500: #5b6980;
     --la-slate-600: #475569;
     --la-slate-700: #334155;
     --la-slate-800: #1e293b;
     --la-slate-900: #0f172a;
-    --la-control-border: #8391a6;
+    --la-control-border: #7e8ca1;
     --la-emerald-50: #ecfdf5;
     --la-emerald-700: #047857;
     --la-amber-50: #fffbeb;
@@ -93,13 +93,14 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 .lc-nav-link:hover { background: color-mix(in srgb, var(--la-primary) 8%, var(--la-surface)); color: var(--la-slate-900); }
 .lc-nav-link.is-active { background: var(--la-primary); color: #fff; box-shadow: 0 8px 18px -8px var(--la-primary); }
 .lc-nav-link:focus-visible, .lc-subtab:focus-visible { outline: 2px solid var(--la-primary); outline-offset: 2px; }
+.lc-wrap .lc-nav-groups > li, .lc-wrap .lc-subnav > li { margin: 0; }
 .lc-subnav { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 20px; padding: 0; list-style: none; }
 .lc-subtab {
-    display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 99px; background: var(--la-surface); border: 1px solid var(--la-line-strong);
+    display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 99px; background: var(--la-surface); border: 1px solid var(--la-control-border);
     font: inherit; font-size: 13px; font-weight: 600; color: var(--la-slate-600); cursor: pointer;
 }
 .lc-subtab:hover { border-color: var(--la-primary); color: var(--la-primary-hover); }
-.lc-subtab.active { background: color-mix(in srgb, var(--la-primary) 12%, var(--la-surface)); border-color: color-mix(in srgb, var(--la-primary) 40%, var(--la-surface)); color: var(--la-primary-hover); }
+.lc-subtab.active { background: color-mix(in srgb, var(--la-primary) 12%, var(--la-surface)); border-color: var(--la-primary); color: var(--la-primary-hover); }
 
 /* Body starts 32px below the bar */
 .lc-main { position: relative; z-index: 2; max-width: 1320px; margin: 32px auto 0; padding: 0 32px 96px; }
@@ -116,7 +117,7 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 .lc-btn-primary:disabled, .lc-btn-light:disabled { opacity: .7; cursor: default; }
 .lc-btn-neutral { background: var(--la-surface); color: var(--la-slate-700); border-color: var(--la-control-border); }
 .lc-btn-neutral:hover { background: var(--la-slate-50); color: var(--la-slate-900); }
-.lc-btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.lc-btn-danger { background: #fef2f2; color: #b91c1c; border-color: #dc2626; }
 .lc-btn-danger:hover { background: #fee2e2; }
 /* On the band */
 .lc-hero .lc-btn-light { background: #fff; border-color: #fff; color: var(--la-deep); box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .5); }
@@ -426,7 +427,11 @@ html[data-loginaura-theme="dark"] body.loginaura-screen #wpcontent,
 html[data-loginaura-theme="dark"] body.loginaura-screen #wpbody { background: #0b1120; }
 html[data-loginaura-theme="dark"] .lc-wrap :is(h1, h2, h3, h4, h5, h6) { color: var(--la-slate-900); }
 html[data-loginaura-theme="dark"] .lc-wrap .lc-hero :is(h1, h2) { color: #fff; }
-html[data-loginaura-theme="dark"] .lc-wrap ::placeholder { color: #6b7d96; }
+html[data-loginaura-theme="dark"] .lc-wrap ::placeholder { color: #7f91ac; }
+/* Purple text on a dark purple tint needs a lighter shade; white text needs a darker button on hover. */
+html[data-loginaura-theme="dark"] .lc-wrap .lc-subtab.active,
+html[data-loginaura-theme="dark"] .lc-wrap .lc-view.is-on { color: #d8b4fe; }
+html[data-loginaura-theme="dark"] .lc-wrap .lc-btn-primary:hover { background: #7e22ce; }
 html[data-loginaura-theme="dark"] .lc-nav,
 html[data-loginaura-theme="dark"] .lc-save-bar,
 html[data-loginaura-theme="dark"] .lc-section,
@@ -436,7 +441,7 @@ html[data-loginaura-theme="dark"] .lc-section { box-shadow: 0 12px 28px -18px rg
 html[data-loginaura-theme="dark"] .lc-notice-info { color: #e9d5ff; }
 html[data-loginaura-theme="dark"] .lc-notice-success { border-color: #14532d; }
 html[data-loginaura-theme="dark"] .lc-notice-error { border-color: #7f1d33; }
-html[data-loginaura-theme="dark"] .lc-btn-danger { background: #3a141c; color: #fda4af; border-color: #7f1d33; }
+html[data-loginaura-theme="dark"] .lc-btn-danger { background: #3a141c; color: #fda4af; border-color: #e5556b; }
 html[data-loginaura-theme="dark"] .lc-btn-danger:hover { background: #4a1822; }
 html[data-loginaura-theme="dark"] .lc-status-row.is-warn { border-color: #6b4d12; }
 html[data-loginaura-theme="dark"] .lc-status-row.is-warn .lc-status-icon { background: #3b2a08; }
