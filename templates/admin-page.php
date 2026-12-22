@@ -72,10 +72,12 @@ foreach ( $groups as $group_key => $group ) {
 
     <header class="lc-hero"><div class="lc-hero-inner">
         <div class="lc-hero-top">
-            <span class="lc-tile" aria-hidden="true"><?php $icon( 'lock', 26 ); ?></span>
-            <div class="lc-hero-text">
-                <h1 class="lc-title"><?php echo esc_html( LoginAura_Admin::screen_name() ); ?> <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span></h1>
-                <p class="lc-sub"><?php esc_html_e( 'Make your login page look like your site.', 'loginaura' ); ?></p>
+            <div class="lc-brand">
+                <span class="lc-tile" aria-hidden="true"><?php $icon( 'lock', 26 ); ?></span>
+                <div class="lc-hero-text">
+                    <h1 class="lc-title"><?php echo esc_html( LoginAura_Admin::screen_name() ); ?> <span class="lc-version-badge">v<?php echo esc_html( LOGINAURA_VERSION ); ?></span></h1>
+                    <p class="lc-sub"><?php esc_html_e( 'Make your login page look like your site.', 'loginaura' ); ?></p>
+                </div>
             </div>
             <div class="lc-header-right">
                 <button type="button" class="lc-theme-switch" data-theme-toggle aria-label="<?php esc_attr_e( 'Switch between light and dark', 'loginaura' ); ?>" title="<?php esc_attr_e( 'Switch between light and dark', 'loginaura' ); ?>"><?php $icon( 'moon', 18 ); ?><?php $icon( 'sun', 18 ); ?></button>
@@ -460,6 +462,9 @@ foreach ( $groups as $group_key => $group ) {
             <p class="lc-section-desc"><?php esc_html_e( 'Add-ons are separate plugins that build on Login Aura. Each one has its own licence key. Login Aura itself is free and needs no key.', 'loginaura' ); ?></p>
             <?php
             $addons = LoginAura_Addon_License::registered();
+            ?>
+            <?php if ( $installed_addons ) : ?><div class="lc-addon-grid"><?php endif; ?>
+            <?php
             foreach ( $installed_addons as $addon_file => $plugin ) :
                 $network = is_multisite() && is_plugin_active_for_network( $addon_file );
                 $active  = is_plugin_active( $addon_file );
@@ -475,6 +480,7 @@ foreach ( $groups as $group_key => $group ) {
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
+            <?php if ( $installed_addons ) : ?></div><?php endif; ?>
             <?php if ( $addons ) : ?>
                 <h3 class="lc-guide-sub"><?php esc_html_e( 'Licences', 'loginaura' ); ?></h3>
             <?php endif; ?>

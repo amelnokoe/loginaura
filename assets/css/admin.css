@@ -59,40 +59,54 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 .lc-wrap a.lc-btn-primary { color: #fff; }
 .lc-wrap a.lc-btn-neutral { color: var(--la-slate-700); }
 
-/* Header band */
+/* Header band: the Aura family header (same measures as Craft Aura), in Login Aura's violet. */
 .lc-hero {
-    position: relative; isolation: isolate; overflow: hidden; color: #fff; padding: 36px 32px 76px;
-    background: radial-gradient(700px 300px at 100% -30%, color-mix(in srgb, var(--la-primary) 55%, transparent), transparent 70%), var(--la-deep);
+    position: relative; isolation: isolate; overflow: hidden; color: #fff; padding: 38px 40px 96px; background-color: #3b0764;
+    background-image:
+        radial-gradient(900px 380px at 88% -30%, rgba(192, 132, 252, .45), transparent 60%),
+        radial-gradient(700px 360px at -5% 130%, rgba(147, 51, 234, .55), transparent 60%),
+        linear-gradient(135deg, #1e0636, #3b0764 55%, #6b21a8);
 }
-.lc-hero-inner { max-width: 1320px; margin: 0 auto; }
-.lc-hero-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.lc-hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; opacity: .9;
+    background-image: linear-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .055) 1px, transparent 1px);
+    background-size: 46px 46px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 100% at 75% 0, #000, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 100% at 75% 0, #000, transparent 75%);
+}
+.lc-hero-inner { max-width: 1240px; margin: 0 auto; }
+.lc-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+.lc-brand { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 260px; }
 .lc-tile {
     flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 19px; color: #fff;
-    background: linear-gradient(140deg, #c084fc, var(--la-primary) 60%, #6b21a8);
-    box-shadow: 0 16px 34px -8px color-mix(in srgb, var(--la-primary) 90%, transparent), 0 0 0 1px rgba(255, 255, 255, .12), inset 0 1px 0 rgba(255, 255, 255, .4);
+    background: linear-gradient(140deg, #d8b4fe, #9333ea 55%, #6b21a8);
+    box-shadow: 0 14px 34px -10px rgba(147, 51, 234, .9), inset 0 1px 0 rgba(255, 255, 255, .4);
     transform: rotate(-6deg); transition: transform .5s cubic-bezier(.22, 1, .36, 1);
 }
-.lc-hero-top:hover .lc-tile { transform: rotate(3deg) scale(1.05); }
-.lc-hero-text { flex: 1; min-width: 200px; }
-.lc-title { margin: 0; padding: 0; font-size: 26px; font-weight: 750; letter-spacing: -.025em; color: #fff; line-height: 1.2; }
+.lc-hero-top:hover .lc-tile { transform: rotate(4deg) scale(1.05); }
+.lc-hero-text { flex: 1; min-width: 0; }
+.lc-title { margin: 0; padding: 0; font-size: 32px; font-weight: 700; letter-spacing: -.035em; color: #fff; line-height: 1.1; }
 .lc-version-badge {
     display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; vertical-align: middle;
     background: rgba(255, 255, 255, .16); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0;
 }
-.lc-sub { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .8); }
-.lc-header-right { display: flex; gap: 8px; flex-wrap: wrap; }
+.lc-sub { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .7); }
+.lc-header-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.lc-header-right .lc-theme-switch { order: 9; }
 
-/* Navigation: one tab bar on the band's edge; second-level pills in the body. No overflow-x on desktop: it clips the glow and focus ring. */
-.lc-navwrap { position: relative; z-index: 3; max-width: 1320px; margin: -34px auto 0; padding: 0 32px; }
-.lc-nav { background: var(--la-surface); border-radius: 16px; padding: 8px 10px; border: 1px solid var(--la-line); box-shadow: 0 14px 30px -16px rgba(59, 7, 100, .4), 0 2px 6px rgba(59, 7, 100, .06); }
-.lc-nav-groups { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
+/* Tab bar: left aligned, only as wide as its tabs, overlapping the header by 36px. */
+.lc-navwrap { position: relative; z-index: 3; margin: -36px 40px 0 max(40px, calc(50% - 580px)); }
+.lc-nav { width: fit-content; max-width: 100%; background: var(--la-surface); border-radius: 20px; padding: 6px; border: 1px solid var(--la-line); box-shadow: 0 14px 30px -16px rgba(59, 7, 100, .4), 0 2px 6px rgba(59, 7, 100, .06); }
+.lc-nav.lc-guide-progress { width: auto; max-width: 1160px; padding: 14px 22px; }
+.lc-nav-groups { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.lc-nav-groups::-webkit-scrollbar { display: none; }
 .lc-nav-link {
-    display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border: 0; border-radius: 11px; background: transparent;
+    display: inline-flex; align-items: center; gap: 9px; padding: 11px 16px; border: 0; border-radius: 14px; background: transparent;
     font: inherit; font-size: 14px; font-weight: 600; color: var(--la-slate-600); white-space: nowrap; cursor: pointer; transition: background .15s, color .15s;
 }
 .lc-nav-link:hover { background: color-mix(in srgb, var(--la-primary) 8%, var(--la-surface)); color: var(--la-slate-900); }
-.lc-nav-link.is-active { background: var(--la-primary); color: #fff; box-shadow: 0 8px 18px -8px var(--la-primary); }
-.lc-nav-link:focus-visible, .lc-subtab:focus-visible { outline: 2px solid var(--la-primary); outline-offset: 2px; }
+.lc-nav-link.is-active { background: linear-gradient(135deg, var(--la-primary), #7e22ce); color: #fff; box-shadow: 0 8px 18px -8px var(--la-primary); }
+.lc-nav-link:focus-visible, .lc-subtab:focus-visible { outline: 2px solid var(--la-primary); outline-offset: -2px; }
 .lc-wrap .lc-nav-groups > li, .lc-wrap .lc-subnav > li { margin: 0; }
 .lc-subnav { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 20px; padding: 0; list-style: none; }
 .lc-subtab {
@@ -102,8 +116,8 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 .lc-subtab:hover { border-color: var(--la-primary); color: var(--la-primary-hover); }
 .lc-subtab.active { background: color-mix(in srgb, var(--la-primary) 12%, var(--la-surface)); border-color: var(--la-primary); color: var(--la-primary-hover); }
 
-/* Body starts 32px below the bar */
-.lc-main { position: relative; z-index: 2; max-width: 1320px; margin: 32px auto 0; padding: 0 32px 96px; }
+/* Body */
+.lc-main { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 36px 40px 96px; }
 
 /* Buttons */
 .lc-btn {
@@ -239,12 +253,10 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 .lc-footer-credit a { color: var(--la-slate-600); }
 
 @media (max-width: 782px) {
-    .lc-hero { padding: 20px 16px 64px; }
-    .lc-navwrap { padding: 0 14px; }
-    .lc-nav-groups { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .lc-nav-groups::-webkit-scrollbar { display: none; }
-    .lc-main { padding: 0 14px 96px; }
-    .lc-title { font-size: 22px; }
+    .lc-hero { padding: 28px 20px 84px; }
+    .lc-navwrap { margin-inline: 20px; }
+    .lc-main { padding: 30px 20px 96px; }
+    .lc-title { font-size: 24px; }
     .lc-tile { width: 48px; height: 48px; border-radius: 15px; }
     .lc-section { padding: 18px; }
     .lc-subnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
@@ -456,7 +468,7 @@ html[data-loginaura-theme="dark"] .lc-wrap .wp-picker-container .button { backgr
 html[data-loginaura-theme="dark"] body.loginaura-screen #wpbody-content > .notice { background: var(--la-surface, #131b2e); border-color: #2a3a57; color: #e2e8f0; }
 
 /* The light and dark switch, in the header band */
-.lc-theme-switch { display: inline-grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 11px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; transition: background .15s; }
+.lc-theme-switch { display: inline-grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 15px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; transition: background .15s; }
 .lc-theme-switch:hover { background: rgba(255, 255, 255, .24); }
 .lc-theme-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .lc-theme-switch svg:nth-of-type(2), html[data-loginaura-theme="dark"] .lc-theme-switch svg:nth-of-type(1) { display: none; }
@@ -471,3 +483,20 @@ html[data-loginaura-theme="dark"] .lc-swatch-dot { box-shadow: inset 0 0 0 1px r
 /* Changelog */
 .lc-changes { list-style: disc; margin: 0; padding-left: 20px; max-width: 70ch; }
 .lc-changes li { margin-bottom: 6px; }
+
+/* Cards where the content is a set of things: the Overview summary and the installed add-ons. */
+.lc-status, .lc-addon-grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.lc-addon-grid { display: grid; }
+.lc-status-row, .lc-addon-grid .lc-addon { border-radius: 18px; box-shadow: 0 12px 28px -18px rgba(59, 7, 100, .28); transition: transform .2s; }
+.lc-status-row:hover, .lc-addon-grid .lc-addon:hover { transform: translateY(-3px); }
+.lc-status-row { flex-direction: column; align-items: flex-start; padding: 20px; }
+.lc-status-text { flex: 1; }
+.lc-status-go { margin-top: auto; }
+.lc-addon-grid .lc-addon { display: flex; flex-direction: column; align-items: flex-start; margin: 0; padding: 20px; }
+.lc-addon-grid .lc-addon-head { width: 100%; }
+.lc-addon-grid .lc-btn { margin-top: auto; }
+html[data-loginaura-theme="dark"] .lc-status-row, html[data-loginaura-theme="dark"] .lc-addon-grid .lc-addon { box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .65); }
+
+@media (min-width: 783px) and (max-width: 1320px) { .lc-navwrap .lc-nav-link { gap: 7px; padding: 11px 12px; } }
+.lc-hero-top { min-height: 73px; }
+.lc-status { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
