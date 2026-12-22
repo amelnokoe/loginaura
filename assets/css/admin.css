@@ -147,7 +147,7 @@ body.loginaura-screen #wpbody-content > .notice, body.loginaura-screen #wpbody-c
 /* Fields */
 .lc-field { margin-bottom: 16px; min-width: 0; }
 .lc-field > label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--la-slate-700); font-size: 13px; }
-.lc-field input[type="text"], .lc-field input[type="url"], .lc-field input[type="number"], .lc-field select, .lc-field textarea,
+.lc-field input[type="text"], .lc-field input[type="url"], .lc-field input[type="password"], .lc-field input[type="email"], .lc-field input[type="number"], .lc-field select, .lc-field textarea,
 .lc-addon input[type="text"] {
     width: 100%; max-width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid var(--la-control-border);
     border-radius: var(--la-radius-md); background: var(--la-input-bg); color: var(--la-slate-900); font: inherit; box-shadow: none;
