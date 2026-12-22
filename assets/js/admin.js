@@ -25,6 +25,8 @@
         $('.lc-subtab').removeClass('active').attr('aria-selected', 'false');
         $('.lc-subtab[data-tab="' + tab + '"]').addClass('active').attr('aria-selected', 'true');
         $('#lc-layout').toggleClass('has-preview', group === 'overview' || group === 'design');
+        // Add-on panels have their own Save buttons.
+        $('.lc-save-bar, #lc-save').toggle(!$panel.hasClass('lc-addon-panel'));
         lastTab[group] = tab;
     }
     $('.lc-nav-link').on('click', function () {
@@ -128,6 +130,7 @@
         if (preset) {
             programmatic = true;
             $.each(preset, function (key, value) { setField(key, value); });
+            $('#lc-bg-type').trigger('change');
             programmatic = false;
             syncConditionals();
         }
@@ -264,4 +267,7 @@
     });
     fitFrames();
     loadPreview();
+    // An add-on's form comes back to its own panel.
+    var wanted = new URLSearchParams(window.location.search).get('panel');
+    if (wanted && /^[a-z0-9_-]+$/.test(wanted)) { openTab(wanted); }
 }(jQuery));

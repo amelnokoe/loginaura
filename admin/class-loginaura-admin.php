@@ -253,7 +253,8 @@ class LoginAura_Admin {
                        'rate_limit_attempts' => [ 2, 20 ], 'rate_limit_window' => [ 5, 60 ], 'rate_limit_lockout' => [ 5, 1440 ] ];
 
         $theme          = sanitize_key( $data['theme'] ?? $d['theme'] );
-        $clean['theme'] = in_array( $theme, [ 'aura', 'dark', 'minimal', 'custom' ], true ) ? $theme : 'custom';
+        $themes         = array_merge( [ 'aura', 'dark', 'minimal', 'custom' ], array_keys( LoginAura_Settings::extra_themes() ) );
+        $clean['theme'] = in_array( $theme, $themes, true ) ? $theme : 'custom';
 
         $bg_type          = sanitize_key( $data['bg_type'] ?? $d['bg_type'] );
         $clean['bg_type'] = in_array( $bg_type, [ 'color', 'gradient', 'image' ], true ) ? $bg_type : 'color';
@@ -277,6 +278,11 @@ class LoginAura_Admin {
         foreach ( $int_keys as $k => $range ) {
             $clean[ $k ] = LoginAura_Settings::clamp_int( $data[ $k ] ?? $d[ $k ], $range[0], $range[1] );
         }
+
+        // A bridge switch is only on screen while its plugin is active; keep the saved choice otherwise.
+        $clean['bridge_booking_aura'] = isset( $data['bridge_booking_aura'] )
+            ? ! empty( $data['bridge_booking_aura'] ) && '0' !== $data['bridge_booking_aura']
+            : (bool) loginaura()->get( 'bridge_booking_aura', true );
 
         $header = (string) ( $data['trusted_proxy_header'] ?? '' );
         $clean['trusted_proxy_header'] = isset( LoginAura_Rate_Limit::PROXY_HEADERS[ $header ] ) ? $header : '';
