@@ -1,179 +1,139 @@
-/* ============================================================
-   LoginAura — Login Page Base Styles
-   Dynamic values are injected via wp_add_inline_style()
-   ============================================================ */
+/* Login Aura: login page. The look comes from the --la-* variables that
+   the plugin sets on body.login (see LoginAura_Login::build_dynamic_css). */
 
-/* ── Layout ── */
-html, body.login {
-    font-family: 'DM Sans', sans-serif !important;
+body.login {
+    --la-card: #ffffff;
+    --la-border: #e2e8f0;
+    --la-radius: 16px;
+    --la-width: 400px;
+    --la-accent: #4f46e5;
+    --la-accent-fg: #ffffff;
+    --la-accent-soft: rgba(79, 70, 229, .12);
+    --la-accent-ring: rgba(79, 70, 229, .35);
+    --la-btn-radius: 12px;
+    --la-label: #334155;
+    --la-input-bg: #ffffff;
+    --la-input-border: #8391a6;
+    --la-input-text: #0f172a;
+    --la-link: #475569;
+    --la-link-hover: #4f46e5;
+    --la-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 18px 40px -18px rgba(15, 23, 42, .28);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     min-height: 100vh;
 }
+html { min-height: 100%; }
 
-body.login::before,
-body.login::after {
-    pointer-events: none;
-    z-index: 0;
-}
-
+body.login::before, body.login::after { pointer-events: none; z-index: 0; }
 #login, .login form { position: relative; z-index: 1; }
+#login { width: var(--la-width) !important; max-width: 92vw; padding-top: 8vh !important; }
+@media (max-width: 480px) { #login { padding-top: 5vh !important; } }
 
-#login {
-    padding-top: 10vh !important;
+/* Label above the form (off unless switched on) */
+#login::before {
+    display: block; width: fit-content; margin: 0 auto 18px; padding: 4px 14px;
+    border: 1px solid var(--la-accent-ring); border-radius: 999px; background: var(--la-accent-soft);
+    color: var(--la-link-hover); font-size: 12px; font-weight: 600; letter-spacing: .02em;
 }
 
-@media (max-width: 480px) {
-    #login { width: 92% !important; padding-top: 6vh !important; }
+/* Card */
+.login form#loginform, .login form#lostpasswordform, .login form#registerform, .login form#resetpassform {
+    margin-top: 18px; padding: 28px !important; position: relative; overflow: hidden;
+    background: var(--la-card) !important; border: 1px solid var(--la-border) !important;
+    border-radius: var(--la-radius) !important; box-shadow: var(--la-shadow) !important;
 }
 
-/* ── Form card ── */
-.login form#loginform,
-.login form#lostpasswordform,
-.login form#registerform {
-    padding: 32px !important;
-    position: relative !important;
-    overflow: hidden !important;
+/* Labels */
+.login form label, .login label[for] {
+    display: block; margin-bottom: 6px; color: var(--la-label) !important;
+    font-size: 13px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important;
 }
 
-/* ── Labels ── */
-.login form label,
-.login label[for] {
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.07em !important;
-    margin-bottom: 8px !important;
-    display: block !important;
-    font-family: 'DM Sans', sans-serif !important;
+/* Fields */
+.login input[type="text"], .login input[type="password"], .login input[type="email"], .login input[type="url"] {
+    width: 100%; min-height: 44px; padding: 10px 14px !important; box-sizing: border-box;
+    background: var(--la-input-bg) !important; border: 1px solid var(--la-input-border) !important; color: var(--la-input-text) !important;
+    border-radius: 10px !important; font-size: 15px !important; font-family: inherit; box-shadow: none !important; outline: 0;
+    transition: border-color .15s, box-shadow .15s;
 }
-
-/* ── Inputs ── */
-.login input[type="text"],
-.login input[type="password"],
-.login input[type="email"],
-#user_login, #user_pass, #user_email {
-    border-radius: 10px !important;
-    padding: 13px 16px !important;
-    font-size: 14px !important;
-    font-family: 'DM Sans', sans-serif !important;
-    outline: none !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    box-shadow: none !important;
-    -webkit-appearance: none !important;
-    transition: border-color 0.2s, box-shadow 0.2s !important;
-    height: auto !important;
+.login input[type="text"]:focus, .login input[type="password"]:focus, .login input[type="email"]:focus {
+    border-color: var(--la-accent) !important; box-shadow: 0 0 0 3px var(--la-accent-soft), 0 0 0 1px var(--la-accent) !important;
 }
-
-/* Password eye toggle */
+.login .wp-pwd { position: relative; }
+.login .wp-pwd input[type="password"], .login .wp-pwd input[type="text"] { padding-right: 46px !important; }
 .login .wp-pwd button.button {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 12px !important;
-    transition: color 0.2s !important;
+    background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--la-link) !important;
 }
-.login .wp-pwd { position: relative !important; }
+.login .wp-pwd button.button:hover, .login .wp-pwd button.button:focus { color: var(--la-link-hover) !important; }
+.login form .input, .login form p { margin-bottom: 16px; }
+.login form .user-pass-wrap { margin-bottom: 0; }
 
-/* ── Remember me ── */
-.login .forgetmenot {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    margin-bottom: 0 !important;
-}
-.login .forgetmenot input[type="checkbox"] {
-    width: 16px !important;
-    height: 16px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    flex-shrink: 0 !important;
-}
-.login .forgetmenot label {
-    font-size: 12px !important;
-    text-transform: none !important;
-    letter-spacing: 0 !important;
-    margin: 0 !important;
-    cursor: pointer !important;
-}
+/* Remember me */
+.login .forgetmenot { display: flex; align-items: center; gap: 8px; margin: 0; }
+.login .forgetmenot label { margin: 0; cursor: pointer; font-weight: 500 !important; }
+.login .forgetmenot input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--la-accent); }
 
-/* ── Submit button ── */
-.login .submit { margin-top: 20px !important; padding: 0 !important; }
-.login input#wp-submit,
-.login input[type="submit"] {
-    border: none !important;
-    padding: 14px !important;
-    font-family: 'Syne', sans-serif !important;
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    width: 100% !important;
-    height: auto !important;
-    cursor: pointer !important;
-    transition: all 0.2s !important;
-    -webkit-appearance: none !important;
-    letter-spacing: 0.01em !important;
+/* Button */
+.login .submit { margin-top: 20px; padding: 0; }
+.login input#wp-submit, .login input[type="submit"].button-primary {
+    width: 100%; min-height: 44px; height: auto; margin: 0; padding: 11px 14px !important; float: none;
+    background: var(--la-accent) !important; border: 1px solid var(--la-accent) !important; color: var(--la-accent-fg) !important;
+    border-radius: var(--la-btn-radius) !important; font-family: inherit; font-size: 15px !important; font-weight: 600 !important;
+    text-shadow: none !important; box-shadow: none !important; cursor: pointer; transition: filter .15s;
 }
-.login input#wp-submit:hover,
-.login input[type="submit"]:hover {
-    transform: translateY(-2px) !important;
-}
+.login input#wp-submit:hover, .login input[type="submit"].button-primary:hover { filter: brightness(.93); }
+.login input#wp-submit:focus-visible, .login input[type="submit"].button-primary:focus-visible { outline: 2px solid var(--la-accent); outline-offset: 2px; }
+.login .submit .forgetmenot { margin-bottom: 14px; float: none; }
 
-/* ── Nav links ── */
-#nav, #backtoblog,
-.login #nav, .login #backtoblog {
-    background: transparent !important;
-    text-align: center !important;
-    margin-top: 14px !important;
-    padding: 0 !important;
+/* Links under the card */
+#nav, #backtoblog, .login #nav, .login #backtoblog { margin: 14px 0 0 !important; padding: 0 !important; text-align: center; background: transparent !important; }
+#nav a, #backtoblog a, .login #nav a, .login #backtoblog a, .login .privacy-policy-page-link a {
+    color: var(--la-link) !important; font-size: 13px !important; text-decoration: none;
 }
-#nav a, #backtoblog a,
-.login #nav a, .login #backtoblog a {
-    font-size: 13px !important;
-    text-decoration: none !important;
-    transition: color 0.2s !important;
-    font-family: 'DM Sans', sans-serif !important;
-}
-#nav { border-bottom: 1px solid rgba(255,255,255,0.05) !important; padding-bottom: 12px !important; }
+#nav a:hover, #backtoblog a:hover, .login .privacy-policy-page-link a:hover { color: var(--la-link-hover) !important; text-decoration: underline; }
+#nav a:focus-visible, #backtoblog a:focus-visible { outline: 2px solid var(--la-accent); outline-offset: 2px; border-radius: 4px; }
+.login .privacy-policy-page-link { margin: 18px 0 0 !important; text-align: center; }
 
-/* ── Error/success messages ── */
-.login #login_error,
-.login .message,
-.login .success {
-    border-radius: 10px !important;
-    padding: 12px 16px !important;
-    font-size: 13px !important;
-    border-left: none !important;
-    font-family: 'DM Sans', sans-serif !important;
-    margin-bottom: 16px !important;
+/* Messages: slate for notices, rose for errors, with text that stays readable on light and dark cards */
+.login .message, .login .success, .login #login_error, .login .notice {
+    margin: 0 0 16px !important; padding: 12px 14px !important; border: 1px solid var(--la-border) !important; border-left-width: 1px !important;
+    border-radius: 10px !important; background: var(--la-card) !important; color: var(--la-input-text) !important;
+    font-size: 13px; line-height: 1.5; box-shadow: none !important;
 }
-.login #login_error {
-    background: rgba(255,82,82,0.08) !important;
-    border: 1px solid rgba(255,82,82,0.2) !important;
-    color: #FF5252 !important;
-}
-.login .message {
-    background: rgba(0,230,118,0.07) !important;
-    border: 1px solid rgba(0,230,118,0.2) !important;
-}
-.login .success {
-    background: rgba(0,230,118,0.07) !important;
-    border: 1px solid rgba(0,230,118,0.2) !important;
-}
+.login .message, .login .success { border-color: var(--la-accent-ring) !important; background: var(--la-accent-soft) !important; }
+.login #login_error, .login .loginaura-notice.loginaura-notice-error { background: #fff1f2 !important; border-color: #fecdd3 !important; color: #9f1239 !important; }
+.loginaura-tone-dark .login #login_error, .loginaura-tone-dark .login .loginaura-notice.loginaura-notice-error { background: rgba(244, 63, 94, .14) !important; border-color: rgba(251, 113, 133, .45) !important; color: #fecdd3 !important; }
+.login #login_error a, .login .message a { color: inherit !important; text-decoration: underline; }
+.login .loginaura-notice { background: #fffbeb !important; border-color: #fde68a !important; color: #92400e !important; }
+.loginaura-tone-dark .login .loginaura-notice { background: rgba(245, 158, 11, .14) !important; border-color: rgba(251, 191, 36, .4) !important; color: #fde68a !important; }
 
-/* ── Privacy policy ── */
-.login .privacy-policy-page-link {
-    text-align: center !important;
-    margin-top: 20px !important;
-    background: transparent !important;
-}
-.login .privacy-policy-page-link a {
-    font-size: 11px !important;
-    text-decoration: none !important;
-    transition: color 0.2s !important;
-}
+/* Line under the logo */
+.loginaura-tagline { margin: 0 0 4px; text-align: center; color: var(--la-link); font-size: 14px; }
 
-/* ── Form spacing ── */
-.login form .input, .login form p { margin-bottom: 16px !important; }
-.login form .user-pass-wrap, .login .wp-pwd { margin-bottom: 0 !important; }
+/* Footer text and credit */
+.loginaura-footer-custom, .loginaura-credit { margin: 18px 0 0; text-align: center; font-size: 12px; color: var(--la-link); }
+.loginaura-footer-custom a, .loginaura-credit a { color: var(--la-link); }
+.loginaura-footer-custom a:hover, .loginaura-credit a:hover { color: var(--la-link-hover); }
 
-/* ── Custom footer ── */
-.loginaura-footer-custom { display: none; }
+/* Sign in with an email link */
+.loginaura-magic-wrap { margin: 4px 0 0; }
+.loginaura-magic-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: var(--la-link); font-size: 12px; }
+.loginaura-magic-divider::before, .loginaura-magic-divider::after { content: ""; flex: 1; height: 1px; background: var(--la-border); }
+.loginaura-magic-email-row { display: none; margin-bottom: 10px; }
+.loginaura-magic-email-row.visible { display: block; }
+.loginaura-magic-email-input { margin-bottom: 8px !important; }
+.loginaura-magic-btn {
+    width: 100%; min-height: 44px; padding: 10px 16px; cursor: pointer;
+    background: transparent; border: 1px solid var(--la-accent); border-radius: var(--la-btn-radius);
+    color: var(--la-link-hover); font-family: inherit; font-size: 14px; font-weight: 600; transition: background-color .15s;
+}
+.loginaura-magic-btn:hover { background: var(--la-accent-soft); }
+.loginaura-magic-btn:focus-visible { outline: 2px solid var(--la-accent); outline-offset: 2px; }
+.loginaura-magic-btn:disabled { opacity: .6; cursor: default; }
+.loginaura-magic-msg { display: none; margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 13px; line-height: 1.5; text-align: center; }
+.loginaura-magic-msg.success { display: block; background: var(--la-accent-soft); border: 1px solid var(--la-accent-ring); color: var(--la-input-text); }
+.loginaura-magic-msg.error { display: block; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }
+.loginaura-tone-dark .loginaura-magic-msg.error { background: rgba(244, 63, 94, .14); border-color: rgba(251, 113, 133, .45); color: #fecdd3; }
+
+@media (prefers-reduced-motion: reduce) {
+    .login input, .login .button, .loginaura-magic-btn { transition: none !important; }
+}
