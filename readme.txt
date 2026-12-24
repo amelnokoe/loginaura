@@ -84,6 +84,10 @@ Yes. Set one page for everyone, and a different page for any role on your site. 
 
 Each link works once and expires after 10 minutes. Only a hash of it is kept in your database. Because a link signs in without a password, a two-step sign-in plugin will not ask for its code. If you need that, leave this feature off, or limit it with the `loginaura_magic_link_allowed` filter.
 
+= I am locked out after too many tries. How do I get back in? =
+
+Wait for the pause to end, run `wp loginaura unlock --all` (or `wp loginaura unlock` followed by the address), or add `define( 'LOGINAURA_DISABLE_LIMITER', true );` to wp-config.php to switch the limit off.
+
 = Does it work with WooCommerce? =
 
 It works alongside WooCommerce and styles the main WordPress login page. The login form on the WooCommerce My Account page keeps your theme's look.
