@@ -471,8 +471,8 @@ html[data-loginaura-theme="dark"] body.loginaura-screen #wpbody-content > .notic
 .lc-theme-switch { display: inline-grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 15px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; transition: background .15s; }
 .lc-theme-switch:hover { background: rgba(255, 255, 255, .24); }
 .lc-theme-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.lc-theme-switch svg:nth-of-type(2), html[data-loginaura-theme="dark"] .lc-theme-switch svg:nth-of-type(1) { display: none; }
-html[data-loginaura-theme="dark"] .lc-theme-switch svg:nth-of-type(2) { display: inline; }
+.lc-theme-switch svg:nth-of-type(1), html[data-loginaura-theme="dark"] .lc-theme-switch svg:nth-of-type(2) { display: none; }
+html[data-loginaura-theme="dark"] .lc-theme-switch svg:nth-of-type(1) { display: inline; }
 html[data-loginaura-theme="dark"] .lc-swatch-dot { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
 
 /* Themes added by an add-on draw their own swatch. */
