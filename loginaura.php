@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Login Aura
- * Plugin URI:        https://afficashpay.com/loginaura
+ * Plugin URI:        https://ksnstudio.com/login-aura/
  * Description:       Give your WordPress login page your own look: logo, colours and background. Send people to the right page after they sign in, and add sign-in by email link or a limit on failed attempts.
  * Version:           1.3.0
  * Requires at least: 5.9

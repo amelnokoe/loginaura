@@ -589,7 +589,7 @@ foreach ( $groups as $group_key => $group ) {
     <?php if ( apply_filters( 'loginaura_show_maker_credit', true ) ) : ?>
     <p class="lc-footer-credit">
         <?php esc_html_e( 'Login Aura, a product of', 'loginaura' ); ?>
-        <a href="https://afficashpay.com" target="_blank" rel="noopener">Veyron Holdings Group</a>
+        <a href="https://ksnstudio.com" target="_blank" rel="noopener">KSN Studio</a>
     </p>
     <?php endif; ?>
     </main>

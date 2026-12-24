@@ -195,7 +195,7 @@ class LoginAura_Login {
         }
         // The credit link is shown only when the site owner has switched it on.
         if ( ! empty( $s['loginaura_badge'] ) ) {
-            echo '<p class="loginaura-credit"><a href="' . esc_url( 'https://afficashpay.com/loginaura' ) . '" target="_blank" rel="noopener">'
+            echo '<p class="loginaura-credit"><a href="' . esc_url( 'https://ksnstudio.com/login-aura/' ) . '" target="_blank" rel="noopener">'
                 . esc_html__( 'Login page by Login Aura', 'loginaura' ) . '</a></p>';
         }
     }

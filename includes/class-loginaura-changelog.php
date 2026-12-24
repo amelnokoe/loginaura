@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 final class LoginAura_Changelog {
 
     /** The plugin's page on the website, which carries the full details. */
-    const URL = 'https://afficashpay.com/loginaura';
+    const URL = 'https://ksnstudio.com/login-aura/';
 
     /** @return array<string, string[]> Newest first. */
     public static function releases(): array {
