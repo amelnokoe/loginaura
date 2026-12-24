@@ -42,6 +42,8 @@
             data.append('action', 'loginaura_magic_send');
             data.append('nonce', cfg.nonce);
             data.append('email', email);
+            var redirect = document.querySelector('#loginform input[name="redirect_to"]');
+            if (redirect) { data.append('redirect_to', redirect.value); }
 
             fetch(cfg.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
                 .then(function (r) { return r.json(); })

@@ -123,7 +123,7 @@ $accent_now = (string) $s['accent_color'];
                     $rows = [
                         'hide_login_errors'  => [ __( 'Show one general message for wrong details', 'loginaura' ), __( 'Stops the page telling a stranger whether a username exists.', 'loginaura' ), true ],
                         'rate_limit_enabled' => [ __( 'Pause an address after too many wrong tries', 'loginaura' ), __( 'Five wrong tries in 15 minutes pauses that address for 30 minutes. You can change the numbers later.', 'loginaura' ), true ],
-                        'magic_link_enabled' => [ __( 'Let people sign in with a link sent to their email', 'loginaura' ), __( 'No password to remember. The link works once and expires after 15 minutes.', 'loginaura' ), false ],
+                        'magic_link_enabled' => [ __( 'Let people sign in with a link sent to their email', 'loginaura' ), __( 'No password to remember. The link works once and expires after 10 minutes.', 'loginaura' ), false ],
                     ];
                     foreach ( $rows as $key => $row ) :
                         $on = isset( $s[ $key ] ) && 'pending' !== get_option( LoginAura_Settings::ONBOARD_OPTION ) ? ! empty( $s[ $key ] ) : $row[2];

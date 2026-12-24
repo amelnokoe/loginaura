@@ -38,9 +38,16 @@ class LoginAura_Rate_Limit {
         add_filter( 'authenticate',    [ $this, 'check_lockout' ], 100, 3 );
         add_action( 'wp_login',        [ $this, 'clear_on_success' ], 10, 2 );
         add_filter( 'login_message',   [ $this, 'remaining_notice' ] );
+        if ( defined( 'WP_CLI' ) && WP_CLI ) {
+            WP_CLI::add_command( 'loginaura unlock', [ $this, 'cli_unlock' ] );
+        }
     }
 
     private function is_enabled(): bool {
+        // Way back in for a locked-out owner: define( 'LOGINAURA_DISABLE_LIMITER', true ); in wp-config.php.
+        if ( defined( 'LOGINAURA_DISABLE_LIMITER' ) && LOGINAURA_DISABLE_LIMITER ) {
+            return false;
+        }
         return ! empty( loginaura()->get( 'rate_limit_enabled', false ) );
     }
 
@@ -92,7 +99,11 @@ class LoginAura_Rate_Limit {
         if ( ! $this->is_enabled() ) {
             return;
         }
-        $ip       = $this->get_ip();
+        $ip = $this->get_ip();
+        // A refusal while paused is not a new failure, or reloading the page would restart the pause.
+        if ( false !== get_transient( $this->lock_key( $ip ) ) ) {
+            return;
+        }
         $attempts = (int) get_transient( $this->count_key( $ip ) ) + 1;
         set_transient( $this->count_key( $ip ), $attempts, $this->window() );
 
@@ -171,5 +182,46 @@ class LoginAura_Rate_Limit {
     public static function unlock_ip( string $ip ): void {
         delete_transient( self::LOCK_PREFIX . md5( $ip ) );
         delete_transient( self::TRANSIENT_PREFIX . md5( $ip ) );
+    }
+
+    /**
+     * Let a paused address sign in again.
+     *
+     * ## OPTIONS
+     *
+     * [<ip>]
+     * : The address to unlock (it is in the alert email).
+     *
+     * [--all]
+     * : Unlock every paused address. With a persistent object cache, name the address instead.
+     *
+     * ## EXAMPLES
+     *
+     *     wp loginaura unlock 203.0.113.7
+     *     wp loginaura unlock --all
+     */
+    public function cli_unlock( array $args, array $assoc_args ): void {
+        global $wpdb;
+
+        if ( ! empty( $args[0] ) ) {
+            self::unlock_ip( $args[0] );
+            WP_CLI::success( 'Unlocked ' . $args[0] . '.' );
+            return;
+        }
+        if ( empty( $assoc_args['all'] ) ) {
+            WP_CLI::error( 'Give an address, or use --all.' );
+        }
+        if ( wp_using_ext_object_cache() ) {
+            WP_CLI::error( 'This site uses an object cache, so paused addresses cannot be listed. Give the address instead.' );
+        }
+        $count = 0;
+        foreach ( [ self::LOCK_PREFIX, self::TRANSIENT_PREFIX ] as $prefix ) {
+            $names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_' . $prefix ) . '%' ) );
+            foreach ( $names as $name ) {
+                delete_transient( substr( $name, strlen( '_transient_' ) ) );
+                $count += self::LOCK_PREFIX === $prefix ? 1 : 0;
+            }
+        }
+        WP_CLI::success( sprintf( 'Unlocked %d paused addresses and cleared the attempt counts.', $count ) );
     }
 }

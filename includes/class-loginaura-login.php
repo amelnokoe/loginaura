@@ -28,7 +28,7 @@ class LoginAura_Login {
         add_filter( 'login_message',         [ $this, 'tagline' ] );
         add_action( 'login_footer',          [ $this, 'footer' ] );
         add_filter( 'wp_login_errors',       [ $this, 'maybe_hide_errors' ] );
-        add_filter( 'lostpassword_errors',   [ $this, 'maybe_hide_errors' ] );
+        add_filter( 'lostpassword_errors',   [ $this, 'hide_lost_password_errors' ], 100, 2 );
         add_filter( 'login_body_class',      [ $this, 'body_class' ] );
         add_filter( 'gettext',               [ $this, 'button_label' ], 10, 3 );
     }
@@ -221,6 +221,31 @@ class LoginAura_Login {
             $errors->add( 'loginaura_generic', esc_html( $message ) );
         }
         return $errors;
+    }
+
+    // ── Lost password: an unknown name or address must look the same as a known one ──
+    public function hide_lost_password_errors( $errors, $user_data = false ) {
+        global $pagenow;
+
+        if ( ! $errors instanceof WP_Error || ! loginaura()->get( 'hide_login_errors' ) ) {
+            return $errors;
+        }
+        $posted = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
+        if ( $user_data || 'wp-login.php' !== $pagenow || ! $posted || $errors->get_error_message( 'empty_username' ) ) {
+            return $this->maybe_hide_errors( $errors );
+        }
+        foreach ( [ 'invalid_username', 'invalid_email', 'invalidcombo' ] as $code ) {
+            $errors->remove( $code );
+        }
+        if ( $errors->has_errors() ) {
+            return $errors;
+        }
+        // WordPress would still report "no account" after this filter, so go where a real request goes.
+        $to = ! empty( $_REQUEST['redirect_to'] ) && is_string( $_REQUEST['redirect_to'] ) // phpcs:ignore WordPress.Security.NonceVerification
+            ? wp_unslash( $_REQUEST['redirect_to'] ) // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- wp_safe_redirect checks it.
+            : 'wp-login.php?checkemail=confirm';
+        wp_safe_redirect( $to );
+        exit;
     }
 
     // ── Colour with an opacity, as rgba() ──

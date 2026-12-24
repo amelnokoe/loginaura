@@ -7,6 +7,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * - The link carries a random token. Only a hash of it is stored, so a copy of the database does not hold working links.
  * - A link works once and for ten minutes. It is checked only on wp-login.php.
+ * - Opening a link only shows a button; signing in takes the click, so email scanners cannot use the link up.
  * - The answer to "send me a link" is the same whether or not the address belongs to a user.
  * - Requests are limited per address and per visitor, so the form cannot be used to flood someone's inbox.
  * - A magic link signs in without a password. Two-step sign-in plugins hook the password check and will not see it;
@@ -135,7 +136,8 @@ class LoginAura_Magic_Link {
         update_user_meta( $user->ID, self::TOKEN_META, self::hash_token( $token ) );
         update_user_meta( $user->ID, self::EXPIRY_META, time() + self::TOKEN_EXPIRY );
 
-        $url   = add_query_arg( [ 'loginaura_magic' => $token, 'uid' => $user->ID ], wp_login_url() );
+        $redirect = isset( $_POST['redirect_to'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['redirect_to'] ) ), '' ) : '';
+        $url      = self::link_url( $token, $user->ID, admin_url() === $redirect ? '' : $redirect );
         $site  = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
         $body  = sprintf(
             /* translators: 1: person's name, 2: site name, 3: minutes, 4: link */
@@ -149,6 +151,14 @@ class LoginAura_Magic_Link {
         wp_mail( $user->user_email, sprintf( __( '[%s] Your login link', 'loginaura' ), $site ), $body );
 
         wp_send_json_success( $reply );
+    }
+
+    private static function link_url( string $token, int $uid, string $redirect ): string {
+        $args = [ 'loginaura_magic' => $token, 'uid' => $uid ];
+        if ( '' !== $redirect ) {
+            $args['redirect_to'] = rawurlencode( $redirect );
+        }
+        return add_query_arg( $args, wp_login_url() );
     }
 
     // ── Use a link ──
@@ -169,10 +179,9 @@ class LoginAura_Magic_Link {
         if ( '' === $stored || ! hash_equals( $stored, self::hash_token( $token ) ) ) {
             $this->back_with_error( 'invalid' );
         }
-        // A link works once.
-        delete_user_meta( $uid, self::TOKEN_META );
-        delete_user_meta( $uid, self::EXPIRY_META );
         if ( time() > $expires ) {
+            delete_user_meta( $uid, self::TOKEN_META );
+            delete_user_meta( $uid, self::EXPIRY_META );
             $this->back_with_error( 'expired' );
         }
         $user = get_userdata( $uid );
@@ -180,12 +189,40 @@ class LoginAura_Magic_Link {
             $this->back_with_error( 'invalid' );
         }
 
+        $requested = isset( $_GET['redirect_to'] ) ? esc_url_raw( wp_unslash( $_GET['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+        $posted    = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && ! empty( $_POST['loginaura_confirm'] ); // phpcs:ignore WordPress.Security.NonceVerification
+        if ( ! $posted ) {
+            $this->confirm_screen( $user, self::link_url( $token, $uid, $requested ) );
+        }
+        // A link works once: only the request that removes the token signs in.
+        if ( ! delete_user_meta( $uid, self::TOKEN_META, $stored ) ) {
+            $this->back_with_error( 'invalid' );
+        }
+        delete_user_meta( $uid, self::EXPIRY_META );
+
         // Following the link proves the person reads that mailbox.
-        $redirect = loginaura_sign_in( $user, 'email-link', [ 'email_verified' => true ] );
+        $redirect = loginaura_sign_in( $user, 'email-link', [ 'email_verified' => true, 'redirect' => $requested ] );
         if ( is_wp_error( $redirect ) ) {
             $this->back_with_error( 'invalid' );
         }
         wp_safe_redirect( $redirect );
+        exit;
+    }
+
+    /** Show the button that finishes signing in. Ends the request. */
+    private function confirm_screen( WP_User $user, string $action ): void {
+        /* translators: %s: person's name */
+        $text = sprintf( __( 'Sign in as %s?', 'loginaura' ), $user->display_name );
+        login_header( __( 'Confirm sign-in', 'loginaura' ), '<p class="message">' . esc_html( $text ) . '</p>' );
+        ?>
+        <form id="loginform" method="post" action="<?php echo esc_url( $action ); ?>">
+            <input type="hidden" name="loginaura_confirm" value="1">
+            <p class="submit">
+                <input type="submit" class="button button-primary button-large" value="<?php esc_attr_e( 'Sign in', 'loginaura' ); ?>">
+            </p>
+        </form>
+        <?php
+        login_footer();
         exit;
     }
 
